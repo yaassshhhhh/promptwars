@@ -152,12 +152,17 @@ def calculate_impact_metrics(aqi: int, commute_km: float, transit_mode: str, car
     # Berkeley Earth rule: ~175 ug daily PM2.5 avoidance equates to 1 cigarette equivalent toxicity
     cigs_avoided = round(max(0.3, total_pm_avoided_ug / 175.0), 1)
 
-    # Dynamic Health Risk Reduction Percentage (dynamically responds with purifier hours, mode, and distance)
+    # Dynamic Health Risk Reduction Percentage (dynamically responds with purifier hours, mode, distance, and ambient AQI)
     base_reduction = 20
     purifier_boost = min(44, int(air_purifier_hours * 4.0))
     mode_boost = 22 if transit_mode in ["metro", "wfh"] else (16 if transit_mode in ["ev", "electric_bus"] else (10 if transit_mode == "carpool" else 4))
     distance_factor = min(12, int(total_km * 0.35)) if transit_mode in ["metro", "wfh", "ev", "electric_bus"] else -min(8, int(total_km * 0.25))
-    health_risk_reduction = min(95, max(18, base_reduction + purifier_boost + mode_boost + distance_factor))
+    
+    # AQI Severity Scaling: Higher ambient pollution makes protective routines significantly more impactful.
+    # At Delhi AQI ~350, risk reduction reaches ~86%. In Mumbai AQI 188, it scales to ~62%. In Tokyo AQI 42, ~41%.
+    aqi_scale = min(1.0, max(0.40, 0.40 + (min(350, max(20, aqi)) / 350.0) * 0.60))
+    raw_score = (base_reduction + purifier_boost + mode_boost + distance_factor) * aqi_scale
+    health_risk_reduction = int(round(min(95, max(18, raw_score))))
 
     return {
         "co2_saved_kg": max(0.0, co2_saved_kg),

@@ -230,6 +230,9 @@ async function loadCityData(cityId, isRefresh = false) {
     if (window.ImpactCalculator) {
       window.ImpactCalculator.recalculate();
     }
+
+    // Load city-specific community reports
+    await loadCommunityReports(city.name);
   } catch (err) {
     console.error("Error loading city data:", err);
   }
@@ -431,7 +434,7 @@ window.refreshAqiData = async function() {
 };
 
 /**
- * Interactive Civic Report Upvoting with localStorage persistence
+ * Interactive Civic Report Upvoting with toggle support and localStorage persistence
  */
 window.upvoteReport = async function(reportId, btn) {
   const upvotedKey = 'upvoted_reports';
@@ -442,39 +445,54 @@ window.upvoteReport = async function(reportId, btn) {
     votedList = [];
   }
 
-  if (votedList.includes(reportId)) {
-    alert("You have already verified and upvoted this incident report.");
-    return;
+  const countSpan = btn ? btn.querySelector('.upvote-count') : null;
+  let currentCount = countSpan ? parseInt(countSpan.textContent, 10) || 0 : 0;
+  const isCurrentlyUpvoted = votedList.includes(reportId);
+  const action = isCurrentlyUpvoted ? 'downvote' : 'upvote';
+
+  // Optimistic UI update
+  if (isCurrentlyUpvoted) {
+    votedList = votedList.filter(id => id !== reportId);
+    currentCount = Math.max(0, currentCount - 1);
+    if (btn) {
+      btn.classList.remove('bg-rose-900/60', 'text-rose-200', 'border-rose-500/80');
+      btn.classList.add('bg-emerald-950/80', 'text-slate-200', 'border-emerald-800/60');
+    }
+  } else {
+    votedList.push(reportId);
+    currentCount += 1;
+    if (btn) {
+      btn.classList.add('bg-rose-900/60', 'text-rose-200', 'border-rose-500/80');
+      btn.classList.remove('bg-emerald-950/80', 'text-slate-200', 'border-emerald-800/60');
+    }
   }
+  if (countSpan) countSpan.textContent = currentCount;
+  try { localStorage.setItem(upvotedKey, JSON.stringify(votedList)); } catch (e) {}
 
   try {
     const resp = await fetch('/api/community/upvote', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ report_id: reportId })
+      body: JSON.stringify({ report_id: reportId, action: action, current_count: currentCount })
     });
     if (resp.ok) {
       const data = await resp.json();
-      votedList.push(reportId);
-      localStorage.setItem(upvotedKey, JSON.stringify(votedList));
-
-      if (btn) {
-        const countSpan = btn.querySelector('.upvote-count');
-        if (countSpan) countSpan.textContent = data.upvotes;
-        btn.classList.add('bg-rose-900/60', 'text-rose-200', 'border-rose-500/80');
+      if (countSpan && data.upvotes !== undefined) {
+        countSpan.textContent = data.upvotes;
       }
     }
   } catch (err) {
-    console.error("Upvote failed:", err);
+    console.warn("Upvote sync warning:", err);
   }
 };
 
 /**
- * Load Community Watch Reports
+ * Load Community Watch Reports for Selected City
  */
-async function loadCommunityReports() {
+async function loadCommunityReports(cityName) {
   try {
-    const resp = await fetch('/api/community');
+    const targetCity = cityName || (window.CurrentCityData ? window.CurrentCityData.name : 'Delhi NCR');
+    const resp = await fetch(`/api/community?city=${encodeURIComponent(targetCity)}&_t=${Date.now()}`);
     const data = await resp.json();
     const reports = data.reports || [];
     const container = document.getElementById('communityReportsList');
@@ -657,6 +675,38 @@ function bindAppEvents() {
     alert("Assistant settings saved successfully!");
   });
 
+  // Demo Video Modal Handlers
+  const openDemoVideoBtn = document.getElementById('openDemoVideoBtn');
+  const heroDemoVideoBtn = document.getElementById('heroDemoVideoBtn');
+  const footerDemoVideoBtn = document.getElementById('footerDemoVideoBtn');
+  const closeDemoVideoModalBtn = document.getElementById('closeDemoVideoModalBtn');
+  const demoVideoModal = document.getElementById('demoVideoModal');
+  const demoVideoPlayer = document.getElementById('demoVideoPlayer');
+
+  function openDemoVideo() {
+    if (demoVideoModal) {
+      demoVideoModal.classList.remove('hidden');
+      if (demoVideoPlayer) {
+        demoVideoPlayer.currentTime = 0;
+        demoVideoPlayer.play().catch(e => console.log("Video autoplay prevented:", e));
+      }
+    }
+  }
+
+  function closeDemoVideo() {
+    if (demoVideoModal) {
+      demoVideoModal.classList.add('hidden');
+      if (demoVideoPlayer) {
+        demoVideoPlayer.pause();
+      }
+    }
+  }
+
+  openDemoVideoBtn?.addEventListener('click', openDemoVideo);
+  heroDemoVideoBtn?.addEventListener('click', openDemoVideo);
+  footerDemoVideoBtn?.addEventListener('click', openDemoVideo);
+  closeDemoVideoModalBtn?.addEventListener('click', closeDemoVideo);
+
   // Re-sync Kaze context when vulnerability profile changes
   ['profileInfants', 'profileElderly', 'profileAsthma', 'profilePets'].forEach(id => {
     document.getElementById(id)?.addEventListener('change', () => {
@@ -666,6 +716,31 @@ function bindAppEvents() {
     });
   });
 }
+
+/**
+ * Switch sub-views inside the Phone Simulator frame without jumping or scrolling
+ */
+window.switchPhoneTab = function (tabName) {
+  const tabs = ['today', 'kaze', 'routine', 'hacks'];
+  tabs.forEach(t => {
+    const screen = document.getElementById(`phoneTab-${t}`);
+    const navBtn = document.getElementById(`phoneNav-${t}`);
+    if (screen) {
+      if (t === tabName) {
+        screen.classList.remove('hidden');
+      } else {
+        screen.classList.add('hidden');
+      }
+    }
+    if (navBtn) {
+      if (t === tabName) {
+        navBtn.className = "flex flex-col items-center gap-1 text-rose-400 font-bold transition-colors";
+      } else {
+        navBtn.className = "flex flex-col items-center gap-1 text-slate-400 hover:text-white transition-colors";
+      }
+    }
+  });
+};
 
 /**
  * Handle Suggestion clicks inside the Phone View

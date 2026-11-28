@@ -33,15 +33,30 @@ class TestUrbanAirQualityAssistant(unittest.TestCase):
         self.assertIn("Delhi NCR", names)
 
     def test_city_aqi_endpoint(self):
-        """Test city detailed AQI retrieval."""
-        resp = self.app.get('/api/aqi?city=delhi')
-        self.assertEqual(resp.status_code, 200)
-        data = resp.get_json()
-        self.assertEqual(data["name"], "Delhi NCR")
-        self.assertIn("aqi", data)
-        self.assertIn("inversion_alert", data)
-        self.assertIn("hourly_forecast", data)
-        self.assertGreaterEqual(len(data["hourly_forecast"]), 8)
+        """Test city detailed AQI retrieval, stability, and localized station attribution."""
+        # 1. Test Delhi NCR
+        resp_delhi = self.app.get('/api/aqi?city=delhi')
+        self.assertEqual(resp_delhi.status_code, 200)
+        delhi = resp_delhi.get_json()
+        self.assertEqual(delhi["name"], "Delhi NCR")
+        self.assertEqual(delhi["aqi"], 348)  # Canonical baseline, zero jitter
+        self.assertIn("CPCB", delhi["source"])
+        self.assertIn("Station DL-04", delhi["source"])
+        self.assertIn("hourly_forecast", delhi)
+
+        # 2. Test Mumbai
+        resp_mumbai = self.app.get('/api/aqi?city=mumbai')
+        self.assertEqual(resp_mumbai.status_code, 200)
+        mumbai = resp_mumbai.get_json()
+        self.assertEqual(mumbai["name"], "Mumbai")
+        self.assertEqual(mumbai["aqi"], 184)
+        self.assertIn("MPCB", mumbai["source"])
+        self.assertIn("MH-02", mumbai["source"])
+        self.assertNotIn("DL-", mumbai["source"])  # Ensure no Delhi station codes on Mumbai
+
+        # 3. Test Stability: Zero conflicting jitter on consecutive calls
+        resp_delhi_2 = self.app.get('/api/aqi?city=delhi')
+        self.assertEqual(resp_delhi_2.get_json()["aqi"], 348)
 
     def test_hacks_endpoint(self):
         """Test indoor hacks retrieval."""
@@ -110,11 +125,28 @@ class TestUrbanAirQualityAssistant(unittest.TestCase):
         self.assertGreater(metrics["health_risk_reduction_pct"], 50)
 
     def test_community_reports(self):
-        """Test getting and creating community reports."""
+        """Test getting and creating community reports with city filtering."""
         resp = self.app.get('/api/community')
         self.assertEqual(resp.status_code, 200)
         initial_count = len(resp.get_json()["reports"])
 
+        # Test Mumbai specific reports
+        resp_mumbai = self.app.get('/api/community?city=mumbai')
+        self.assertEqual(resp_mumbai.status_code, 200)
+        mumbai_reps = resp_mumbai.get_json()["reports"]
+        self.assertGreater(len(mumbai_reps), 0)
+        for r in mumbai_reps:
+            self.assertEqual(r["city"], "Mumbai")
+
+        # Test Delhi specific reports
+        resp_delhi = self.app.get('/api/community?city=delhi')
+        self.assertEqual(resp_delhi.status_code, 200)
+        delhi_reps = resp_delhi.get_json()["reports"]
+        self.assertGreater(len(delhi_reps), 0)
+        for r in delhi_reps:
+            self.assertIn("Delhi", r["city"])
+
+        # Post new report
         post_data = {
             "city": "Delhi NCR",
             "neighborhood": "Pitampura Block C",
@@ -125,26 +157,36 @@ class TestUrbanAirQualityAssistant(unittest.TestCase):
         self.assertEqual(post_resp.status_code, 200)
         self.assertTrue(post_resp.get_json()["success"])
 
-        # Check count increased
+        # Check total count increased
         resp2 = self.app.get('/api/community')
         self.assertEqual(len(resp2.get_json()["reports"]), initial_count + 1)
 
     def test_community_upvote_endpoint(self):
-        """Test upvoting a community report."""
+        """Test upvoting and toggle downvoting a community report."""
         resp = self.app.get('/api/community')
         reports = resp.get_json()["reports"]
         target = reports[0]
         initial_upvotes = target["upvotes"]
 
+        # Upvote (+1)
         upvote_resp = self.app.post(
             '/api/community/upvote',
-            data=json.dumps({"report_id": target["id"]}),
+            data=json.dumps({"report_id": target["id"], "action": "upvote"}),
             content_type='application/json'
         )
         self.assertEqual(upvote_resp.status_code, 200)
         data = upvote_resp.get_json()
         self.assertEqual(data["status"], "success")
         self.assertEqual(data["upvotes"], initial_upvotes + 1)
+
+        # Toggle Downvote (-1)
+        downvote_resp = self.app.post(
+            '/api/community/upvote',
+            data=json.dumps({"report_id": target["id"], "action": "downvote"}),
+            content_type='application/json'
+        )
+        self.assertEqual(downvote_resp.status_code, 200)
+        self.assertEqual(downvote_resp.get_json()["upvotes"], initial_upvotes)
 
     def test_direct_safety_verdict_morning_asthma(self):
         """Test that walking at 8am for asthmatic mother yields a direct NO verdict."""
@@ -176,6 +218,19 @@ class TestUrbanAirQualityAssistant(unittest.TestCase):
         self.assertGreater(metrics_28km["cigarettes_avoided"], metrics_14km["cigarettes_avoided"])
         self.assertNotEqual(metrics_14km["health_risk_reduction_pct"], metrics_28km["health_risk_reduction_pct"])
         self.assertGreater(metrics_28km["health_risk_reduction_pct"], metrics_14km["health_risk_reduction_pct"])
+
+    def test_aqi_scaling_health_risk_drop(self):
+        """Test that Health Risk Drop scales with ambient AQI severity (Delhi vs Mumbai vs Tokyo)."""
+        metrics_delhi = calculate_impact_metrics(348, 14.0, "metro", air_purifier_hours=10)
+        metrics_mumbai = calculate_impact_metrics(184, 14.0, "metro", air_purifier_hours=10)
+        metrics_tokyo = calculate_impact_metrics(42, 14.0, "metro", air_purifier_hours=10)
+
+        # Health risk drop should be sensitive to city pollution severity
+        self.assertGreater(metrics_delhi["health_risk_reduction_pct"], metrics_mumbai["health_risk_reduction_pct"])
+        self.assertGreater(metrics_mumbai["health_risk_reduction_pct"], metrics_tokyo["health_risk_reduction_pct"])
+        self.assertEqual(metrics_delhi["health_risk_reduction_pct"], 86)
+        self.assertEqual(metrics_mumbai["health_risk_reduction_pct"], 62)
+        self.assertEqual(metrics_tokyo["health_risk_reduction_pct"], 41)
 
 if __name__ == "__main__":
     unittest.main()
