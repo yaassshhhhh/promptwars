@@ -232,7 +232,8 @@
             <button id="openDemoVideoBtn"
               class="p-2 sm:p-2.5 rounded-xl bg-[#0b1c15] text-slate-300 hover:text-white border border-emerald-800/80 hover:border-amber-400/60 transition shadow-sm flex items-center gap-1.5 active:scale-95 group"
               title="Watch Product Demo Video (7s Showcase)" aria-label="Watch Demo Video">
-              <i data-lucide="play-circle" class="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform"></i>
+              <i data-lucide="play-circle"
+                class="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform"></i>
               <span class="text-xs font-bold hidden 2xl:inline text-amber-200">Demo</span>
             </button>
 
@@ -309,7 +310,8 @@
           </h1>
 
           <p class="text-slate-200 text-xs sm:text-base mt-2.5 leading-relaxed font-sans">
-            An environmental intelligence platform engineered for severe winter air pollution and thermal inversion navigation. Guiding families with
+            An environmental intelligence platform engineered for severe winter air pollution and thermal inversion
+            navigation. Guiding families with
             low-emission daily routines, open-source indoor air purification hacks (Corsi-Rosenthal boxes, solar flash
             ventilation), and verified mathematical quantification of community health and emissions savings.
           </p>
@@ -374,7 +376,9 @@
               <div class="flex items-center gap-2">
                 <p id="telemetryModeBadge"
                   class="text-[10px] sm:text-xs uppercase font-bold tracking-widest text-emerald-400 flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-700/60 font-mono text-[9px] sm:text-[10px]">Simulated Demo Telemetry</span> &bull; <span>Verified Sensor Baseline</span>
+                  <span
+                    class="px-2 py-0.5 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-700/60 font-mono text-[9px] sm:text-[10px]">Simulated
+                    Demo Telemetry</span> &bull; <span>Verified Sensor Baseline</span>
                 </p>
                 <button id="refreshAqiBtn" onclick="window.refreshAqiData && window.refreshAqiData()"
                   class="p-1 rounded-md text-emerald-400 hover:text-white hover:bg-emerald-950/80 transition cursor-pointer"
@@ -637,7 +641,8 @@
               </button>
             </form>
             <div class="flex items-center justify-between text-[10px] sm:text-[11px] text-slate-400 mt-2 px-1">
-              <span>Evidence-Based Environmental Science &bull; <span id="voiceEnabledBadgeText">Voice Enabled</span></span>
+              <span>Evidence-Based Environmental Science &bull; <span id="voiceEnabledBadgeText">Voice
+                  Enabled</span></span>
               <span id="voiceStatus" class="text-rose-400 hidden font-bold flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
                 <span id="voiceStatusText">Listening... speak query now</span>
@@ -656,7 +661,8 @@
                 <i data-lucide="calendar-check" class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400"></i>
                 <span>Commute & Exposure Configurator</span>
               </h3>
-              <span id="impactSyncLabel" class="text-[11px] sm:text-xs text-rose-400 font-semibold">Dynamic Impact Model</span>
+              <span id="impactSyncLabel" class="text-[11px] sm:text-xs text-rose-400 font-semibold">Dynamic Impact
+                Model</span>
             </div>
 
             <!-- Transit Mode Selector -->
@@ -1023,16 +1029,19 @@
             </div>
 
             <div class="space-y-2">
-              <span class="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Tap Common Inquiries:</span>
+              <span class="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Tap Common
+                Inquiries:</span>
               <button id="phoneVoiceQueryBtn" onclick="window.triggerPhoneVoicePrompt && window.triggerPhoneVoicePrompt()"
                 class="w-full text-left p-2.5 rounded-xl bg-[#0e2a1d] hover:bg-[#153a29] border border-emerald-700/80 text-emerald-200 text-[11px] font-semibold transition flex items-center justify-between cursor-pointer">
                 <span class="flex items-center gap-2">
                   <i data-lucide="mic" class="w-3.5 h-3.5 text-rose-400 animate-pulse"></i>
                   <span>Voice Query (Speak to Kaze)</span>
                 </span>
-                <span class="text-[9px] px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800">Voice Input</span>
+                <span class="text-[9px] px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800">Voice
+                  Input</span>
               </button>
-              <button onclick="document.getElementById('phoneKazeAnswer').innerHTML = '<strong>Verdict: NO — Strictly Avoid.</strong><br>8:00 AM coincides with peak nocturnal thermal inversion trapping cold PM2.5 at street level. Seniors & asthmatic individuals face severe bronchial irritation. Reschedule walk to 1:30–3:30 PM.'"
+              <button
+                onclick="document.getElementById('phoneKazeAnswer').innerHTML = '<strong>Verdict: NO — Strictly Avoid.</strong><br>8:00 AM coincides with peak nocturnal thermal inversion trapping cold PM2.5 at street level. Seniors & asthmatic individuals face severe bronchial irritation. Reschedule walk to 1:30–3:30 PM.'"
                 class="w-full text-left p-2.5 rounded-xl bg-[#091711] hover:bg-[#122e21] border border-emerald-900/60 text-slate-200 text-[11px] transition">
                 🫁 Is 8:00 AM walk safe for asthmatic mother?
               </button>
@@ -1140,9 +1149,11 @@
             <div
               class="p-3 rounded-xl bg-[#091711] border border-emerald-900/60 text-xs cursor-pointer hover:border-emerald-500 transition"
               onclick="document.getElementById('viewDashboardBtn').click(); openHackModal('kitchen-combustion')">
-              <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider">Clean Cooking • Zero NO₂</span>
+              <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider">Clean Cooking • Zero
+                NO₂</span>
               <h5 class="font-bold text-white text-sm mt-0.5">Indoor Kitchen Combustion Shield</h5>
-              <p class="text-[11px] text-slate-300 mt-1">Pre-ignition range hood protocol & induction boiling to prevent indoor PM spikes.</p>
+              <p class="text-[11px] text-slate-300 mt-1">Pre-ignition range hood protocol & induction boiling to prevent
+                indoor PM spikes.</p>
             </div>
 
             <div
@@ -1150,17 +1161,20 @@
               onclick="document.getElementById('viewDashboardBtn').click(); openHackModal('nasa-plants')">
               <span class="text-[10px] font-bold text-teal-400 uppercase tracking-wider">NASA Bio-Filter • $15</span>
               <h5 class="font-bold text-white text-sm mt-0.5">Sansevieria Night Oxygenation</h5>
-              <p class="text-[11px] text-slate-300 mt-1">Snake plants release nighttime oxygen via CAM photosynthesis during sleep.</p>
+              <p class="text-[11px] text-slate-300 mt-1">Snake plants release nighttime oxygen via CAM photosynthesis
+                during sleep.</p>
             </div>
 
             <!-- CADR Efficacy Comparison Card -->
-            <div class="p-3 rounded-xl bg-gradient-to-r from-[#061810] to-[#0c2419] border border-emerald-800/80 text-[11px]">
+            <div
+              class="p-3 rounded-xl bg-gradient-to-r from-[#061810] to-[#0c2419] border border-emerald-800/80 text-[11px]">
               <div class="flex items-center justify-between text-emerald-300 font-bold mb-1">
                 <span>⚡ Filtration Comparison</span>
                 <span class="text-[10px] text-amber-300">Verified CADR</span>
               </div>
               <p class="text-slate-300 text-[10px] leading-relaxed">
-                DIY Corsi Box: <strong>450+ CADR ($45)</strong> &bull; Commercial HEPA: <strong>280 CADR ($320)</strong>. 8x more filtration per dollar invested.
+                DIY Corsi Box: <strong>450+ CADR ($45)</strong> &bull; Commercial HEPA: <strong>280 CADR
+                  ($320)</strong>. 8x more filtration per dollar invested.
               </p>
             </div>
           </div>
@@ -1323,7 +1337,8 @@
               <i data-lucide="layers" class="w-5 h-5 text-rose-400"></i>
               <span>Full-Stack Architecture & Vercel Serverless Deployment</span>
             </h4>
-            <p class="text-xs text-slate-400 mt-0.5">Secure, low-latency deployment engineered for Vercel Serverless hackathon verification.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Secure, low-latency deployment engineered for Vercel Serverless
+              hackathon verification.</p>
           </div>
           <span
             class="text-xs font-mono px-3 py-1 rounded-xl bg-emerald-950 text-emerald-300 border border-emerald-800/70 shrink-0">
@@ -1335,7 +1350,8 @@
           <div class="p-3.5 rounded-xl bg-[#091811] border border-emerald-900/60">
             <span class="text-[10px] uppercase font-bold text-rose-400 block mb-1">Compute & Backend</span>
             <strong class="text-white block text-sm">Python WSGI / Vercel Serverless</strong>
-            <p class="text-[11px] text-slate-400 mt-1">Lightweight Python microservice with asynchronous REST controllers deployed on Vercel Serverless.</p>
+            <p class="text-[11px] text-slate-400 mt-1">Lightweight Python microservice with asynchronous REST
+              controllers deployed on Vercel Serverless.</p>
           </div>
 
           <div class="p-3.5 rounded-xl bg-[#091811] border border-emerald-900/60">
@@ -1625,10 +1641,14 @@
         </div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <h3 class="font-bold text-white text-lg sm:text-xl font-['Outfit']">AEROVA Product Showcase & Diurnal Simulation</h3>
-            <span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 text-[10px] font-mono border border-emerald-800">Preview Clip &bull; 0:07 Ambient Simulation</span>
+            <h3 class="font-bold text-white text-lg sm:text-xl font-['Outfit']">AEROVA Product Showcase & Diurnal
+              Simulation</h3>
+            <span
+              class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 text-[10px] font-mono border border-emerald-800">Preview
+              Clip &bull; 0:07 Ambient Simulation</span>
           </div>
-          <p class="text-[11px] text-slate-400">Google PromptWars &bull; Challenge 06 &bull; Urban Air Quality & Winter Smog Defense</p>
+          <p class="text-[11px] text-slate-400">Google PromptWars &bull; Challenge 06 &bull; Urban Air Quality & Winter
+            Smog Defense</p>
         </div>
       </div>
 
@@ -1643,7 +1663,8 @@
 
       <!-- Core Platform Modules Demonstrated -->
       <div class="mt-4 pt-3 border-t border-emerald-900/60 space-y-2 text-xs">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-rose-400 block">Core Architecture & Interactive Modules:</span>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-rose-400 block">Core Architecture & Interactive
+          Modules:</span>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
           <div class="p-2.5 rounded-xl bg-[#07130e] border border-emerald-950 flex items-start gap-2">
             <span class="font-mono text-amber-400 font-bold">01</span>
