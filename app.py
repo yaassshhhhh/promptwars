@@ -304,8 +304,8 @@ def get_city_aqi():
     }
     cid = found["id"].lower()
     agency, station = station_map.get(cid, (f"{found.get('country', 'Local')} Air Quality Network", f"Station {found.get('id', '01').upper()}"))
-    res["source"] = f"{agency} • {station} • Reference Sensor Feed"
-    res["data_mode"] = "Verified Sensor Baseline"
+    res["source"] = f"{agency} • {station} • Verified Baseline Profile"
+    res["data_mode"] = "Simulated Demo Telemetry (Regulatory Baseline)"
     return jsonify(res)
 
 

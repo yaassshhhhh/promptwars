@@ -7,10 +7,118 @@
 window.AIChat = {
   chatMessages: [],
   speechSynth: window.speechSynthesis,
+  recognition: null,
+  isRecording: false,
 
   init() {
+    this.initSpeech();
     this.bindEvents();
     this.updateContext();
+  },
+
+  initSpeech() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      console.warn("Speech recognition not supported in this browser environment.");
+      return;
+    }
+
+    try {
+      this.recognition = new SpeechRecognition();
+      this.recognition.continuous = false;
+      this.recognition.interimResults = true;
+      this.recognition.lang = 'en-US';
+
+      this.recognition.onstart = () => {
+        this.isRecording = true;
+        const statusEl = document.getElementById('voiceStatus');
+        const statusText = document.getElementById('voiceStatusText');
+        const btn = document.getElementById('voiceInputBtn');
+        const input = document.getElementById('chatInput');
+        if (statusEl) statusEl.classList.remove('hidden');
+        if (statusText) statusText.textContent = "Listening... speak query now";
+        if (btn) {
+          btn.classList.add('bg-rose-600', 'text-white', 'animate-pulse');
+          btn.classList.remove('bg-[#122c1f]', 'text-rose-300');
+        }
+        if (input) input.placeholder = "🎙️ Listening... speak your query";
+      };
+
+      this.recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        const input = document.getElementById('chatInput');
+        if (input && transcript) {
+          input.value = transcript;
+        }
+      };
+
+      this.recognition.onend = () => {
+        this.isRecording = false;
+        const statusEl = document.getElementById('voiceStatus');
+        const btn = document.getElementById('voiceInputBtn');
+        const input = document.getElementById('chatInput');
+        if (btn) {
+          btn.classList.remove('bg-rose-600', 'text-white', 'animate-pulse');
+          btn.classList.add('bg-[#122c1f]', 'text-rose-300');
+        }
+        if (input && !input.value) {
+          input.placeholder = "Ask Kaze about routines, DIY purifiers, school runs, or smog impact...";
+        }
+        setTimeout(() => {
+          if (statusEl && !this.isRecording) statusEl.classList.add('hidden');
+        }, 1200);
+      };
+
+      this.recognition.onerror = (err) => {
+        console.warn("SpeechRecognition notice:", err);
+        this.isRecording = false;
+        const statusEl = document.getElementById('voiceStatus');
+        const statusText = document.getElementById('voiceStatusText');
+        const btn = document.getElementById('voiceInputBtn');
+        const input = document.getElementById('chatInput');
+        if (btn) {
+          btn.classList.remove('bg-rose-600', 'text-white', 'animate-pulse');
+          btn.classList.add('bg-[#122c1f]', 'text-rose-300');
+        }
+        if (input) input.placeholder = "Ask Kaze about routines, DIY purifiers, school runs, or smog impact...";
+        if (statusEl && statusText) {
+          statusEl.classList.remove('hidden');
+          if (err.error === 'not-allowed') {
+            statusText.textContent = "⚠️ Mic permission required in browser";
+          } else if (err.error === 'no-speech') {
+            statusText.textContent = "No speech detected. Tap mic to retry.";
+          } else {
+            statusText.textContent = `Mic ready (${err.error})`;
+          }
+          setTimeout(() => statusEl.classList.add('hidden'), 4000);
+        }
+      };
+    } catch (e) {
+      console.warn("SpeechRecognition initialization failed:", e);
+    }
+  },
+
+  toggleSpeech() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("Web Speech recognition is not supported in this browser. Please type your query in the chat input.");
+      return;
+    }
+    if (!this.recognition) {
+      this.initSpeech();
+    }
+    if (this.isRecording) {
+      try { this.recognition.stop(); } catch (e) {}
+    } else {
+      try {
+        this.recognition.start();
+      } catch (e) {
+        console.warn("Recognition start warning:", e);
+      }
+    }
   },
 
   updateContext() {
@@ -62,6 +170,12 @@ window.AIChat = {
           this.sendMessage(msg);
         }
       });
+    }
+
+    // Voice button
+    const voiceBtn = document.getElementById('voiceInputBtn');
+    if (voiceBtn) {
+      voiceBtn.addEventListener('click', () => this.toggleSpeech());
     }
 
     // Quick prompts

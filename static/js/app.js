@@ -87,16 +87,19 @@ let currentDisplayedAqi = 0;
 function animateAqiCounter(targetVal) {
   const el = document.getElementById('cardAqiValue');
   if (!el) return;
-  const startVal = currentDisplayedAqi || 0;
   const target = parseInt(targetVal, 10) || 0;
-  currentDisplayedAqi = target;
+  const startVal = currentDisplayedAqi || 0;
+  const existingDomVal = parseInt(el.textContent, 10) || 0;
 
-  if (startVal === target && startVal !== 0) {
+  // If already showing target on page load, keep it steady without count-up flicker
+  if ((startVal === 0 && existingDomVal === target) || (startVal === target && startVal !== 0)) {
+    currentDisplayedAqi = target;
     el.textContent = target;
     return;
   }
 
-  const duration = 650;
+  currentDisplayedAqi = target;
+  const duration = 350;
   const startTime = performance.now();
 
   function step(now) {
@@ -197,7 +200,7 @@ async function loadCityData(cityId, isRefresh = false) {
     const now = new Date();
     const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const timeEl = document.getElementById('telemetryTimestamp');
-    if (timeEl) timeEl.textContent = `Live • Updated ${timeStr}`;
+    if (timeEl) timeEl.textContent = `Demo Telemetry • Baseline (Updated ${timeStr})`;
     const sourceEl = document.getElementById('telemetrySource');
     if (sourceEl) sourceEl.textContent = city.source || "Central Pollution Control Board (CPCB) / OpenAQ Ground Station Feed";
 
@@ -420,16 +423,25 @@ window.refreshAqiData = async function() {
   const select = document.getElementById('citySelect');
   const cityId = select ? select.value : 'delhi';
   const refreshBtn = document.getElementById('refreshAqiBtn');
-  if (refreshBtn) {
-    refreshBtn.classList.add('animate-spin');
+  const card = document.getElementById('telemetryCard');
+  if (refreshBtn) refreshBtn.classList.add('animate-spin');
+  if (card) {
+    card.classList.add('ring-2', 'ring-emerald-400/80');
+    setTimeout(() => card.classList.remove('ring-2', 'ring-emerald-400/80'), 700);
   }
 
   try {
     await loadCityData(cityId, true);
+    const now = new Date();
+    const secStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const timeEl = document.getElementById('telemetryTimestamp');
+    if (timeEl) {
+      timeEl.textContent = `Refreshed • Just now (${secStr})`;
+    }
   } finally {
     setTimeout(() => {
       if (refreshBtn) refreshBtn.classList.remove('animate-spin');
-    }, 600);
+    }, 500);
   }
 };
 
@@ -438,11 +450,18 @@ window.refreshAqiData = async function() {
  */
 window.upvoteReport = async function(reportId, btn) {
   const upvotedKey = 'upvoted_reports';
+  const voteCountsKey = 'community_report_votes';
   let votedList = [];
+  let voteCounts = {};
   try {
     votedList = JSON.parse(localStorage.getItem(upvotedKey) || '[]');
   } catch (e) {
     votedList = [];
+  }
+  try {
+    voteCounts = JSON.parse(localStorage.getItem(voteCountsKey) || '{}');
+  } catch (e) {
+    voteCounts = {};
   }
 
   const countSpan = btn ? btn.querySelector('.upvote-count') : null;
@@ -467,7 +486,12 @@ window.upvoteReport = async function(reportId, btn) {
     }
   }
   if (countSpan) countSpan.textContent = currentCount;
-  try { localStorage.setItem(upvotedKey, JSON.stringify(votedList)); } catch (e) {}
+  voteCounts[reportId] = currentCount;
+
+  try {
+    localStorage.setItem(upvotedKey, JSON.stringify(votedList));
+    localStorage.setItem(voteCountsKey, JSON.stringify(voteCounts));
+  } catch (e) {}
 
   try {
     const resp = await fetch('/api/community/upvote', {
@@ -479,6 +503,8 @@ window.upvoteReport = async function(reportId, btn) {
       const data = await resp.json();
       if (countSpan && data.upvotes !== undefined) {
         countSpan.textContent = data.upvotes;
+        voteCounts[reportId] = data.upvotes;
+        try { localStorage.setItem(voteCountsKey, JSON.stringify(voteCounts)); } catch (e) {}
       }
     }
   } catch (err) {
@@ -487,7 +513,7 @@ window.upvoteReport = async function(reportId, btn) {
 };
 
 /**
- * Load Community Watch Reports for Selected City
+ * Load Community Watch Reports for Selected City with localStorage persistence
  */
 async function loadCommunityReports(cityName) {
   try {
@@ -499,10 +525,16 @@ async function loadCommunityReports(cityName) {
     if (!container) return;
 
     let votedList = [];
+    let voteCounts = {};
     try {
       votedList = JSON.parse(localStorage.getItem('upvoted_reports') || '[]');
     } catch (e) {
       votedList = [];
+    }
+    try {
+      voteCounts = JSON.parse(localStorage.getItem('community_report_votes') || '{}');
+    } catch (e) {
+      voteCounts = {};
     }
 
     container.innerHTML = '';
@@ -511,6 +543,7 @@ async function loadCommunityReports(cityName) {
       card.className = "ema-card p-5 flex flex-col justify-between text-xs relative overflow-hidden min-h-[175px] shadow-md";
       
       const isUpvoted = votedList.includes(r.id);
+      const displayCount = voteCounts[r.id] !== undefined ? voteCounts[r.id] : r.upvotes;
       const activeClass = isUpvoted 
         ? "bg-rose-900/60 text-rose-200 border-rose-500/80" 
         : "bg-emerald-950/80 hover:bg-rose-900/40 text-slate-200 border-emerald-800/60 hover:border-rose-500/60";
@@ -530,7 +563,7 @@ async function loadCommunityReports(cityName) {
           <span class="text-amber-300 font-semibold text-[11px] truncate">${r.status}</span>
           <button type="button" onclick="window.upvoteReport('${r.id}', this)" class="upvote-btn px-2.5 py-1 rounded-lg ${activeClass} transition flex items-center gap-1.5 cursor-pointer text-xs font-semibold active:scale-95 shadow-sm" aria-label="Upvote report ${r.id}">
             <i data-lucide="thumbs-up" class="w-3.5 h-3.5 text-rose-400"></i>
-            <span class="upvote-count">${r.upvotes}</span>
+            <span class="upvote-count">${displayCount}</span>
           </button>
         </div>
       `;
@@ -759,5 +792,16 @@ window.handlePhoneSuggestion = function (type) {
     window.AIChat.sendMessage("Give me indoor kitchen cooking tips to prevent indoor pollution spikes during winter smog.");
   } else if (type === 'mask') {
     window.AIChat.sendMessage("How do I perform a fit-test on my N95 respirator before outdoor travel?");
+  }
+};
+
+/**
+ * Triggers voice query from the phone mockup
+ */
+window.triggerPhoneVoicePrompt = function() {
+  document.getElementById('viewDashboardBtn')?.click();
+  document.getElementById('chatMessages')?.scrollIntoView({ behavior: 'smooth' });
+  if (window.AIChat && window.AIChat.toggleSpeech) {
+    window.AIChat.toggleSpeech();
   }
 };
