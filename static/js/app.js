@@ -7,6 +7,16 @@ window.CurrentCityData = null;
 let aqiChartInstance = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const healthResp = await fetch('/api/health');
+    const healthData = await healthResp.json();
+    if (healthData && healthData.gemini_configured) {
+      window.BACKEND_GEMINI_ACTIVE = true;
+    }
+  } catch (e) {
+    console.warn("Healthcheck probe:", e);
+  }
+
   await initCities();
   await loadIndoorHacks();
   await loadCommunityReports();

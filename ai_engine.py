@@ -30,7 +30,14 @@ CRITICAL RULES FOR RESPONSES:
 
 def generate_gemini_response(api_key: str, prompt: str, context: dict) -> str:
     """Query Google Gemini API directly via REST with resilient fallback across model versions."""
-    models_to_try = ["gemini-2.5-flash", "gemini-3.8-flash", "gemini-flash-latest"]
+    models_to_try = [
+        "gemini-3.5-flash",
+        "gemini-flash-lite-latest",
+        "gemini-3.8-flash",
+        "gemini-flash-latest",
+        "gemini-2.5-flash",
+        "gemini-2.5-pro"
+    ]
     headers = {"Content-Type": "application/json"}
     
     context_str = json.dumps(context, indent=2)
@@ -53,7 +60,7 @@ def generate_gemini_response(api_key: str, prompt: str, context: dict) -> str:
     for model in models_to_try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
         try:
-            resp = requests.post(url, headers=headers, json=payload, timeout=3.0)
+            resp = requests.post(url, headers=headers, json=payload, timeout=6.0)
             if resp.status_code == 200:
                 data = resp.json()
                 candidates = data.get("candidates", [])

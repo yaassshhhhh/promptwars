@@ -154,13 +154,13 @@ window.AIChat = {
     // Update active engine status indicator
     const engineBadge = document.getElementById('kazeEngineBadge');
     if (engineBadge) {
-      const hasKey = !!localStorage.getItem('aura_gemini_key');
+      const hasKey = !!localStorage.getItem('aura_gemini_key') || !!window.BACKEND_GEMINI_ACTIVE;
       if (hasKey) {
         engineBadge.textContent = "Gemini 2.5 Flash Cloud Active";
-        engineBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700";
+        engineBadge.className = "text-[9px] sm:text-[10px] px-2 py-0.5 rounded font-medium bg-emerald-950 text-emerald-300 border border-emerald-700 shrink-0";
       } else {
         engineBadge.textContent = "Expert Rule Engine Active";
-        engineBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-800";
+        engineBadge.className = "text-[9px] sm:text-[10px] px-2 py-0.5 rounded font-medium bg-amber-950 text-amber-300 border border-amber-800/80 shrink-0";
       }
     }
 
@@ -297,7 +297,7 @@ Welcome! I am **Kaze**, your autonomous environmental advisor for navigating win
         const data = await resp.json();
         
         // Update provider badge
-        const badge = document.getElementById('aiProviderBadge') || document.getElementById('kazeEngineBadge');
+        const badge = document.getElementById('kazeEngineBadge');
         if (badge && data.provider) {
           badge.textContent = data.provider;
           if (data.provider.toLowerCase().includes("gemini")) {

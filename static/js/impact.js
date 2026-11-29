@@ -145,9 +145,9 @@ window.ImpactCalculator = {
 
     // Dynamic Health Risk Reduction (20% - 95%, responding dynamically to purifier hours, mode, distance, and ambient AQI)
     const baseRed = 20;
-    const purifierBoost = Math.min(44, Math.round(purifierHours * 4.0));
-    const modeBoost = (mode === 'metro' || mode === 'wfh') ? 22 : ((mode === 'ev') ? 16 : ((mode === 'carpool') ? 10 : 4));
-    const distFactor = (mode === 'metro' || mode === 'wfh' || mode === 'ev') ? Math.min(12, Math.round(totalKm * 0.35)) : -Math.min(8, Math.round(totalKm * 0.25));
+    const purifierBoost = Math.min(44, Math.trunc(purifierHours * 4.0));
+    const modeBoost = (mode === 'metro' || mode === 'wfh') ? 22 : ((mode === 'ev') ? 16 : ((mode === 'carpool' ? 10 : 4)));
+    const distFactor = (mode === 'metro' || mode === 'wfh' || mode === 'ev') ? Math.min(12, Math.trunc(totalKm * 0.35)) : -Math.min(8, Math.trunc(totalKm * 0.25));
     
     // Scale proportionally with ambient AQI severity
     const aqiScale = Math.min(1.0, Math.max(0.40, 0.40 + (Math.min(350, Math.max(20, aqi)) / 350.0) * 0.60));

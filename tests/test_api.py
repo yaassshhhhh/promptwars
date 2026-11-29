@@ -20,6 +20,7 @@ class TestUrbanAirQualityAssistant(unittest.TestCase):
         data = resp.get_json()
         self.assertEqual(data["status"], "healthy")
         self.assertGreater(data["cities_count"], 0)
+        self.assertIn("gemini_configured", data)
 
     def test_cities_endpoint(self):
         """Test cities list retrieval."""

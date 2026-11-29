@@ -303,7 +303,8 @@ def health():
     return jsonify({
         "status": "healthy",
         "version": "1.0.0",
-        "cities_count": len(DATABASE.get("cities", []))
+        "cities_count": len(DATABASE.get("cities", [])),
+        "gemini_configured": bool(DEFAULT_GEMINI_KEY)
     })
 
 
