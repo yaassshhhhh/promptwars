@@ -326,6 +326,26 @@ def get_cities():
     return jsonify({"cities": cities_summary})
 
 
+def generate_hourly_trajectory(current_aqi: int) -> list:
+    """Generates realistic diurnal inversion curve anchored strictly to the city's current AQI."""
+    multipliers = [
+        ("06:00", 1.15, "Critical" if current_aqi > 200 else "Moderate"),
+        ("08:00", 1.22, "Critical" if current_aqi > 200 else "High"),
+        ("10:00", 1.08, "High" if current_aqi > 200 else "Moderate"),
+        ("12:00", 0.90, "Moderate" if current_aqi > 200 else "Low"),
+        ("14:00", 0.78, "Low (Best Window)"),
+        ("16:00", 0.85, "Moderate" if current_aqi > 200 else "Low"),
+        ("18:00", 1.02, "High" if current_aqi > 200 else "Moderate"),
+        ("20:00", 1.12, "Critical" if current_aqi > 200 else "Moderate"),
+        ("22:00", 1.10, "Critical" if current_aqi > 200 else "Moderate"),
+    ]
+    forecast = []
+    for hour, mult, inv in multipliers:
+        val = max(15, int(round(current_aqi * mult)))
+        forecast.append({"hour": hour, "aqi": val, "inversion": inv})
+    return forecast
+
+
 @app.route("/api/aqi")
 def get_city_aqi():
     """Get detailed AQI and winter smog dynamics for a specific city from real live telemetry with graceful fallback."""
@@ -412,7 +432,7 @@ def get_city_aqi():
         res["is_live"] = True
         res["data_mode"] = "Live Ground Sensor Telemetry"
         res["data_timestamp"] = data_timestamp
-        res["source"] = f"{agency} • {station} • Live Ground Telemetry Feed"
+        res["source"] = f"{agency} • {station} • Live Telemetry Feed"
         
         # Categorize AQI
         if res["aqi"] > 300:
@@ -431,9 +451,12 @@ def get_city_aqi():
         res["pm10"] = float(found.get("pm10", 150))
         res["no2"] = float(found.get("no2", 30))
         res["category"] = found.get("category", "Moderate")
-        res["data_mode"] = "Demo Data - API unavailable"
-        res["data_timestamp"] = "Baseline Regulatory Profile (Offline Fallback)"
-        res["source"] = f"{agency} • {station} • Verified Baseline Profile"
+        res["data_mode"] = "Simulated Demo Telemetry"
+        res["data_timestamp"] = "Snapshot Regulatory Baseline • Offline Telemetry"
+        res["source"] = f"{agency} • {station} • Simulated Baseline Profile"
+
+    # Always anchor the 24h diurnal curve to the current AQI so it strictly reflects the selected city
+    res["hourly_forecast"] = generate_hourly_trajectory(res["aqi"])
 
     return jsonify(res)
 
@@ -585,7 +608,12 @@ def upvote_community_report():
         return jsonify({"error": "Report ID required"}), 400
         
     if report_id not in COMMUNITY_VOTE_STORE:
-        COMMUNITY_VOTE_STORE[report_id] = int(data.get("current_count", 10))
+        base_votes = 10
+        for r in COMMUNITY_REPORTS:
+            if r["id"] == report_id:
+                base_votes = r["upvotes"]
+                break
+        COMMUNITY_VOTE_STORE[report_id] = base_votes
         
     if action == "downvote":
         COMMUNITY_VOTE_STORE[report_id] = max(0, COMMUNITY_VOTE_STORE[report_id] - 1)

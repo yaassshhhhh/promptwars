@@ -252,14 +252,28 @@ class TestUrbanAirQualityAssistant(unittest.TestCase):
         self.assertIn("provider", data)
         self.assertIn("Direct Answer: NO — Strictly Avoid", data["reply"])
 
-    def test_aqi_modulates_co2_and_pm25(self):
-        """Test that Delhi (348) and Mumbai (184) at 14 km Metro do NOT show identical CO2/PM2.5."""
+    def test_canonical_co2_and_pm25_formula(self):
+        """Test canonical formula: 28 km Metro = 4.05 kg CO2 everywhere, invariant across cities."""
+        # 1. Exact canonical metric tests
+        metrics_28km = calculate_impact_metrics(348, 28.0, "metro")
+        self.assertEqual(metrics_28km["co2_saved_kg"], 4.05)
+        self.assertEqual(metrics_28km["pm25_avoided_g"], 1.064)
+
+        metrics_14km = calculate_impact_metrics(348, 14.0, "metro")
+        self.assertEqual(metrics_14km["co2_saved_kg"], 2.02)
+        self.assertEqual(metrics_14km["pm25_avoided_g"], 0.532)
+
+        # 2. Invariance: CO2 & PM2.5 tailpipe saved do NOT vary by city/AQI
         metrics_delhi = calculate_impact_metrics(348, 14.0, "metro")
         metrics_mumbai = calculate_impact_metrics(184, 14.0, "metro")
-        self.assertNotEqual(metrics_delhi["co2_saved_kg"], metrics_mumbai["co2_saved_kg"])
-        self.assertNotEqual(metrics_delhi["pm25_avoided_g"], metrics_mumbai["pm25_avoided_g"])
-        self.assertGreater(metrics_delhi["co2_saved_kg"], metrics_mumbai["co2_saved_kg"])
-        self.assertGreater(metrics_delhi["pm25_avoided_g"], metrics_mumbai["pm25_avoided_g"])
+        self.assertEqual(metrics_delhi["co2_saved_kg"], metrics_mumbai["co2_saved_kg"])
+        self.assertEqual(metrics_delhi["pm25_avoided_g"], metrics_mumbai["pm25_avoided_g"])
+
+        # 3. AQI sensitivity: Cigarettes & Health Risk Drop DO vary by AQI
+        self.assertNotEqual(metrics_delhi["cigarettes_avoided"], metrics_mumbai["cigarettes_avoided"])
+        self.assertGreater(metrics_delhi["cigarettes_avoided"], metrics_mumbai["cigarettes_avoided"])
+        self.assertNotEqual(metrics_delhi["health_risk_reduction_pct"], metrics_mumbai["health_risk_reduction_pct"])
+        self.assertGreater(metrics_delhi["health_risk_reduction_pct"], metrics_mumbai["health_risk_reduction_pct"])
 
 if __name__ == "__main__":
     unittest.main()

@@ -24,6 +24,8 @@ window.AIChat = {
       if (voiceBtn) voiceBtn.classList.add('hidden');
       const voiceBadge = document.getElementById('voiceEnabledBadgeText');
       if (voiceBadge) voiceBadge.classList.add('hidden');
+      const phoneVoiceBtn = document.getElementById('phoneVoiceQueryBtn');
+      if (phoneVoiceBtn) phoneVoiceBtn.classList.add('hidden');
       return;
     }
 
@@ -96,7 +98,7 @@ window.AIChat = {
           } else if (err.error === 'no-speech') {
             statusText.textContent = "No speech detected. Tap mic to retry.";
           } else {
-            statusText.textContent = `Mic ready (${err.error})`;
+            statusText.textContent = `Mic notice (${err.error}). Tap mic to speak.`;
           }
           setTimeout(() => statusEl.classList.add('hidden'), 4000);
         }
@@ -107,6 +109,8 @@ window.AIChat = {
       if (voiceBtn) voiceBtn.classList.add('hidden');
       const voiceBadge = document.getElementById('voiceEnabledBadgeText');
       if (voiceBadge) voiceBadge.classList.add('hidden');
+      const phoneVoiceBtn = document.getElementById('phoneVoiceQueryBtn');
+      if (phoneVoiceBtn) phoneVoiceBtn.classList.add('hidden');
     }
   },
 
@@ -117,6 +121,8 @@ window.AIChat = {
       if (voiceBtn) voiceBtn.classList.add('hidden');
       const voiceBadge = document.getElementById('voiceEnabledBadgeText');
       if (voiceBadge) voiceBadge.classList.add('hidden');
+      const phoneVoiceBtn = document.getElementById('phoneVoiceQueryBtn');
+      if (phoneVoiceBtn) phoneVoiceBtn.classList.add('hidden');
       alert("Web Speech recognition is not supported in this browser environment. Please type your query in the chat input.");
       return;
     }
@@ -130,6 +136,13 @@ window.AIChat = {
         this.recognition.start();
       } catch (e) {
         console.warn("Recognition start warning:", e);
+        const statusEl = document.getElementById('voiceStatus');
+        const statusText = document.getElementById('voiceStatusText');
+        if (statusEl && statusText) {
+          statusEl.classList.remove('hidden');
+          statusText.textContent = "⚠️ Could not start microphone: " + (e.message || "already active");
+          setTimeout(() => statusEl.classList.add('hidden'), 3500);
+        }
       }
     }
   },
@@ -237,8 +250,8 @@ Welcome! I am **Kaze**, your autonomous environmental advisor for navigating win
 
 **Core Action Capabilities for ${city}:**
 1. 🌬️ **Adaptive Inversion Scheduling**: Identify peak ground-inversion hazard hours vs the safe solar ventilation window (**${ventWindow}**).
-2. 🌀 **Hospital-Grade DIY Hacks**: Step-by-step guidance for the \$45 Corsi-Rosenthal box, weatherstripping, and zero-combustion kitchen defense.
-3. 💚 **Quantified Climate & Lung Savings**: Calculate exact community $CO_2$ spared (~118 smartphone charges/kg) and equivalent cigarettes shielded from lungs.
+2. 🌀 **Hospital-Grade DIY Hacks**: Step-by-step guidance for the $45 Corsi-Rosenthal box, weatherstripping, and zero-combustion kitchen defense.
+3. 💚 **Quantified Climate & Lung Savings**: Calculate exact community CO2 spared (~118 smartphone charges/kg) and equivalent cigarettes shielded from lungs.
 
 *Ask a specific question (e.g., "Is it safe for my asthmatic mother to walk at 8am?"), or request a custom daily routine!*`;
 
@@ -307,8 +320,8 @@ Welcome! I am **Kaze**, your autonomous environmental advisor for navigating win
           }
         }
 
-        // Render AI Message
-        this.renderMessage('assistant', data.reply, data.impact);
+        // Render AI Message without appending unrelated calculator chips
+        this.renderMessage('assistant', data.reply);
 
         // Update Impact Calculator if updated
         if (data.impact && window.ImpactCalculator) {

@@ -22,10 +22,11 @@ CRITICAL RULES FOR RESPONSES:
    - "**Direct Answer: CONDITIONAL — Only with N95 & Low Exertion.**"
    Follow immediately with the scientific rationale referencing their specific city and current AQI.
 2. TIME & INVERSION AWARENESS: Specifically analyze the hour mentioned (e.g., 6:00 AM - 10:30 AM lies in the peak morning nocturnal thermal inversion layer where pollutants are trapped at ground level; whereas early afternoon is the solar dispersal window).
-3. VULNERABILITY GROUNDING: Account strictly for active household vulnerability toggles (Asthma, Elderly 65+, Infants/Kids, Pets). E.g. asthmatic/elderly members face acute bronchial spasms during cold morning smog spikes.
-4. GROUNDED REALITY: Never invent or hallucinate cities that are not in the provided context. Strictly ground recommendations in the provided city's geography, current AQI, and safe ventilation window.
-5. QUANTIFY IMPACT: Always highlight personal exposure defense (PM2.5 reduction, cigarettes avoided) and community carbon sparing (CO2 kg avoided = ~118 smartphone charges/kg).
-6. FORMATTING: Use structured markdown with crisp bullet points. No vague conversational filler.
+3. VULNERABILITY GROUNDING: Account strictly for active household vulnerability toggles (Asthma, Elderly 65+, Infants/Kids, Pets). E.g. asthmatic/elderly members face acute bronchial spasms during cold morning smog spikes. Recommend rescue inhalers and fitted N95 respirators.
+4. SAFE VENTILATION WINDOW: Ground recommendations in the provided city's exact safe ventilation window.
+5. NO RAW LATEX: Always write chemical formulas and pollutants as clean plain text: write "PM2.5" and "CO2". NEVER output LaTeX expressions or math delimiters like backslashes, braces, or dollar signs.
+6. COMPLETE SENTENCES ONLY: Provide thorough, well-formed guidance with complete sentences. Never cut off mid-sentence.
+7. DO NOT APPEND UNRELATED CALCULATOR DATA: Answer the user's specific health or environmental question cleanly without appending unrequested commute emission chips.
 """
 
 def generate_gemini_response(api_key: str, prompt: str, context: dict) -> str:
@@ -53,14 +54,14 @@ def generate_gemini_response(api_key: str, prompt: str, context: dict) -> str:
         ],
         "generationConfig": {
             "temperature": 0.4,
-            "maxOutputTokens": 1024
+            "maxOutputTokens": 8192
         }
     }
     
     for model in models_to_try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
         try:
-            resp = requests.post(url, headers=headers, json=payload, timeout=6.0)
+            resp = requests.post(url, headers=headers, json=payload, timeout=12.0)
             if resp.status_code == 200:
                 data = resp.json()
                 candidates = data.get("candidates", [])
@@ -143,13 +144,13 @@ def calculate_impact_metrics(aqi: int, commute_km: float, transit_mode: str, car
     # Commute distance from slider is treated directly as roundtrip
     total_km = max(0.0, float(commute_km))
     
-    # Direct AQI Severity Scaling:
-    # Severe ambient pollution (Delhi AQI 348) increases urban airshed particulate savings & gridlock avoidance vs moderate air (Mumbai AQI 184)
-    aqi_pm_multiplier = max(0.5, round(aqi / 200.0, 2))
-    aqi_co2_multiplier = max(0.85, round(0.85 + (min(400, aqi) / 600.0), 2))
-    
-    co2_saved_kg = round(total_km * baseline_co2_per_km * (1.0 - factor_co2) * aqi_co2_multiplier, 2)
-    pm25_avoided_g = round(total_km * baseline_pm_per_km * (1.0 - factor_pm) * aqi_pm_multiplier, 3)
+    # Canonical Universal Formula:
+    # CO2 saved = Distance * 0.170 * (1.0 - Mode Factor) [Metro factor: 0.15]
+    # PM2.5 saved = Distance * 0.04 * (1.0 - PM Factor) [Metro factor: 0.05]
+    # Note: CO2 & tailpipe PM2.5 saved do NOT vary by city for identical mode/distance;
+    # only cigarettes avoided and Health Risk Drop scale dynamically with ambient AQI severity.
+    co2_saved_kg = round(total_km * baseline_co2_per_km * (1.0 - factor_co2), 2)
+    pm25_avoided_g = round(total_km * baseline_pm_per_km * (1.0 - factor_pm), 3)
     
     # Consistent smartphone charging metric: 1 kg CO2 ≈ 118 smartphone full charges
     smartphone_charges = int(round(co2_saved_kg * 118))
@@ -233,11 +234,11 @@ def built_in_expert_reasoner(prompt: str, context: dict) -> str:
 Walking or exercising outdoors at 8:00 AM in **{city}** (Current AQI: **{aqi}** • **{category}**) is hazardous{vulnerable_str}.
 
 #### 🔬 Scientific Rationale:
-1. **Morning Thermal Inversion Trap (6:00 AM - 10:30 AM)**: Cold ground temperatures form a dense atmospheric lid, locking toxic diesel exhaust, $PM_{{2.5}}$, and heavy metals in the lowest 40 meters of air right at human breathing height.
+1. **Morning Thermal Inversion Trap (6:00 AM - 10:30 AM)**: Cold ground temperatures form a dense atmospheric lid, locking toxic diesel exhaust, PM2.5, and heavy metals in the lowest 40 meters of air right at human breathing height.
 2. **Deep Lung Deposition**: Walking or physical exertion increases inhalation volume from 6 L/min to 25+ L/min, forcing ultra-fine micro-soot deep into bronchial tubes and alveoli.
 3. **Medical Advisory**:
    - Keep indoor air purifiers running in active living areas.
-   - For asthmatic or elderly members: Ensure bronchodilator inhalers are on hand; keep indoor relative humidity around 45%.
+   - For asthmatic or elderly members: Ensure rapid-acting bronchodilator inhalers are readily accessible; wear a certified N95 respirator if stepping outside; maintain indoor relative humidity around 45%.
    - **Safe Alternative**: Reschedule outdoor walks strictly for the solar dispersal window (**{safe_window}**) when sunlight warms the ground and breaks the thermal inversion ceiling."""
         elif aqi <= 100:
             return f"""### ✅ Outdoor Activity Safety Verdict for {city}
@@ -251,8 +252,9 @@ With a current AQI of **{aqi}** in **{city}**, air quality meets safe environmen
 - Maintain gentle natural ventilation during midday."""
 
     # 1. Routine Request
-    if any(k in p_lower for k in ["routine", "schedule", "day plan", "plan my day"]):
-        return generate_expert_routine(city, aqi, profile, commute)
+    if any(k in p_lower for k in ["routine", "schedule", "day plan", "plan my day", "action plan"]):
+        purifier_hours = int(context.get("purifier_hours") or commute.get("purifier_hours") or 10)
+        return generate_expert_routine(city, aqi, profile, commute, purifier_hours=purifier_hours, safe_window=safe_window)
     
     # 2. Indoor Hacks / Purifier Request
     if any(k in p_lower for k in ["hack", "purifier", "filter", "diy", "corsi", "box fan", "plant"]):
@@ -266,7 +268,7 @@ With a current AQI of **{aqi}** in **{city}**, air quality meets safe environmen
 
 #### ⏱️ The Flash-Ventilation Rule:
 - **Morning (5:30 AM - 11:00 AM)**: ⛔ Keep all exterior windows sealed. Nocturnal ground inversion concentrates toxic particulate matter.
-- **Solar Window ({safe_window})**: ✅ Open opposite windows for **strictly 8 to 12 minutes** to flush indoor $CO_2$ and VOCs.
+- **Solar Window ({safe_window})**: ✅ Open opposite windows for **strictly 8 to 12 minutes** to flush indoor CO2 and VOCs.
 - **Post-Ventilation Clean**: Immediately damp-mop hard floors to trap micro-dust without re-suspending settled particles into breathing zones.
 - **Evening Seal**: Lock windows shut before sunset as surface cooling re-establishes the inversion smog blanket."""
 
@@ -325,15 +327,16 @@ Hello! Here is your tailored air quality assessment and actionable guidance:
 - **Commuter Shield**: Take public transit or carpool to avoid road-level diesel exhaust infiltration."""
 
 
-def generate_expert_routine(city: str, aqi: int, profile: dict, commute: dict) -> str:
-    """Generates a structured, hourly low-emission routine."""
+def generate_expert_routine(city: str, aqi: int, profile: dict, commute: dict, purifier_hours: int = 10, safe_window: str = None) -> str:
+    """Generates a structured, hourly low-emission routine with single-source safe window and exact metric parity."""
     mode = commute.get("mode", "metro")
-    has_kids = profile.get("infants", False)
     km = float(commute.get("distance_km", 14.0))
-    impact = calculate_impact_metrics(aqi, km, mode)
+    p_hours = int(commute.get("purifier_hours") or purifier_hours or 10)
+    s_window = safe_window or commute.get("safe_ventilation_window") or profile.get("safe_ventilation_window") or "1:30 PM - 3:30 PM"
+    impact = calculate_impact_metrics(aqi, km, mode, air_purifier_hours=p_hours)
     
     return f"""### 📅 Optimized Low-Emission Daily Routine for {city}
-**Current Air Index: AQI {aqi} | Commute: {mode.capitalize()} ({km} km roundtrip)**
+**Current Air Index: AQI {aqi} | Commute: {mode.capitalize()} ({km} km roundtrip) | Purifier: {p_hours}h**
 
 ---
 
@@ -347,9 +350,9 @@ def generate_expert_routine(city: str, aqi: int, profile: dict, commute: dict) -
 
 ---
 
-#### ☀️ 11:30 AM - 03:30 PM: Solar Ventilation & Low-Emission Errands
+#### ☀️ Solar Ventilation Window ({s_window}): Low-Emission Errands
 * **Thermal Inversion State**: **Low to Moderate** (Solar heating lifts the inversion ceiling from 100m to 800m+).
-* **Ventilation Window**: Open opposite windows for **8 to 12 minutes** ("Flash Ventilation") to flush stale indoor carbon dioxide (CO₂) without saturating rooms with soot.
+* **Ventilation Window**: Open opposite windows for **strictly 8 to 12 minutes** ("Flash Ventilation") strictly during **{s_window}** to flush stale indoor carbon dioxide (CO2) without saturating rooms with soot.
 * **Low-Emission Errands**: Combine groceries and pharmacy runs into a single consolidated trip or walk short distances with an N95 mask.
 
 ---
@@ -368,7 +371,7 @@ def generate_expert_routine(city: str, aqi: int, profile: dict, commute: dict) -
 * **Bio-Filter Synergy**: Keep a Snake Plant (Sansevieria) in the bedroom for nocturnal oxygen replenishment.
 
 ---
-**💡 Direct Daily Impact**: Adhering to this routine reduces your family's inhaled micro-particulate load by **~{impact['health_risk_reduction_pct']}%** and eliminates **{impact['co2_saved_kg']} kg of urban CO₂ emissions** (equivalent to ~{impact['smartphone_charges']} smartphone charges spared)."""
+**💡 Direct Daily Impact**: Adhering to this routine reduces your family's inhaled micro-particulate load by **~{impact['health_risk_reduction_pct']}%** (matching your calculator Health Risk Drop) and eliminates **{impact['co2_saved_kg']} kg of urban CO2 emissions** (equivalent to ~{impact['smartphone_charges']} smartphone charges spared)."""
 
 
 def generate_expert_hacks(aqi: int, profile: dict) -> str:

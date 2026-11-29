@@ -90,6 +90,7 @@ async function initCities() {
 }
 
 let currentDisplayedAqi = 0;
+let isInitialAqiLoadDone = false;
 
 /**
  * Animate numeric counter smoothly from current value to target
@@ -98,24 +99,23 @@ function animateAqiCounter(targetVal) {
   const el = document.getElementById('cardAqiValue');
   if (!el) return;
   const target = parseInt(targetVal, 10) || 0;
-  const startVal = currentDisplayedAqi || 0;
-  const existingDomVal = parseInt(el.textContent, 10) || 0;
 
-  // If already showing target on page load, keep it steady without count-up flicker
-  if ((startVal === 0 && existingDomVal === target) || (startVal === target && startVal !== 0)) {
+  // On initial page load: set immediately with zero count-up flicker
+  if (!isInitialAqiLoadDone) {
+    isInitialAqiLoadDone = true;
     currentDisplayedAqi = target;
     el.textContent = target;
     return;
   }
 
+  const startVal = currentDisplayedAqi || target;
   currentDisplayedAqi = target;
-  const duration = 350;
+  const duration = 300;
   const startTime = performance.now();
 
   function step(now) {
     const elapsed = now - startTime;
     const progress = Math.min(elapsed / duration, 1);
-    // Smooth ease-out cubic
     const easeOut = 1 - Math.pow(1 - progress, 3);
     const current = Math.round(startVal + (target - startVal) * easeOut);
     el.textContent = current;
@@ -524,7 +524,7 @@ window.upvoteReport = async function(reportId, btn) {
     const resp = await fetch('/api/community/upvote', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ report_id: reportId, action: action, current_count: currentCount })
+      body: JSON.stringify({ report_id: reportId, action: action })
     });
     if (resp.ok) {
       const data = await resp.json();
@@ -539,7 +539,7 @@ window.upvoteReport = async function(reportId, btn) {
   } finally {
     setTimeout(() => {
       delete upvoteDebounceLocks[reportId];
-    }, 350);
+    }, 500);
   }
 };
 

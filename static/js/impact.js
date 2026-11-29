@@ -6,9 +6,9 @@
 
 window.ImpactCalculator = {
   currentMetrics: {
-    co2_saved_kg: 2.89,
-    pm25_avoided_g: 0.926,
-    smartphone_charges: 341,
+    co2_saved_kg: 2.02,
+    pm25_avoided_g: 0.532,
+    smartphone_charges: 238,
     purifier_filtered_ug: 1331.1,
     cigarettes_avoided: 8.2,
     health_risk_reduction_pct: 86
@@ -124,12 +124,12 @@ window.ImpactCalculator = {
     // Slider value is already roundtrip: do not double multiply
     const totalKm = Math.max(0, parseFloat(km) || 0);
     
-    // Scale particulate and fuel consumption impact with AQI severity
-    const aqiPmMultiplier = Math.max(0.5, Math.round((aqi / 200.0) * 100) / 100);
-    const aqiCo2Multiplier = Math.max(0.85, Math.round((0.85 + (Math.min(400, aqi) / 600.0)) * 100) / 100);
-
-    const co2Saved = Math.max(0, (totalKm * 0.170 * (1.0 - f.co2) * aqiCo2Multiplier)).toFixed(2);
-    const pmSaved = Math.max(0, (totalKm * 0.04 * (1.0 - f.pm) * aqiPmMultiplier)).toFixed(3);
+    // Canonical Universal Formula:
+    // CO2 saved = Distance * 0.170 * (1.0 - Mode Factor) [Metro: 0.15]
+    // PM2.5 saved = Distance * 0.04 * (1.0 - PM Factor) [Metro: 0.05]
+    // Note: CO2 & tailpipe PM2.5 do NOT vary by city; only cigarettes and risk drop scale with AQI.
+    const co2Saved = Math.max(0, (totalKm * 0.170 * (1.0 - f.co2))).toFixed(2);
+    const pmSaved = Math.max(0, (totalKm * 0.04 * (1.0 - f.pm))).toFixed(3);
     const smartphoneCharges = Math.round(parseFloat(co2Saved) * 118);
 
     const avgPm25 = Math.max(20.0, aqi * 0.72);
