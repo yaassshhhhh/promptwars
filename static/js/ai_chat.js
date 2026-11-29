@@ -20,6 +20,10 @@ window.AIChat = {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
       console.warn("Speech recognition not supported in this browser environment.");
+      const voiceBtn = document.getElementById('voiceInputBtn');
+      if (voiceBtn) voiceBtn.classList.add('hidden');
+      const voiceBadge = document.getElementById('voiceEnabledBadgeText');
+      if (voiceBadge) voiceBadge.classList.add('hidden');
       return;
     }
 
@@ -36,12 +40,12 @@ window.AIChat = {
         const btn = document.getElementById('voiceInputBtn');
         const input = document.getElementById('chatInput');
         if (statusEl) statusEl.classList.remove('hidden');
-        if (statusText) statusText.textContent = "Listening... speak query now";
+        if (statusText) statusText.textContent = "🎙️ Listening... speak your query now";
         if (btn) {
           btn.classList.add('bg-rose-600', 'text-white', 'animate-pulse');
           btn.classList.remove('bg-[#122c1f]', 'text-rose-300');
         }
-        if (input) input.placeholder = "🎙️ Listening... speak your query";
+        if (input) input.placeholder = "🎙️ Listening... speak your query now";
       };
 
       this.recognition.onresult = (event) => {
@@ -52,6 +56,7 @@ window.AIChat = {
         const input = document.getElementById('chatInput');
         if (input && transcript) {
           input.value = transcript;
+          input.focus();
         }
       };
 
@@ -87,7 +92,7 @@ window.AIChat = {
         if (statusEl && statusText) {
           statusEl.classList.remove('hidden');
           if (err.error === 'not-allowed') {
-            statusText.textContent = "⚠️ Mic permission required in browser";
+            statusText.textContent = "⚠️ Microphone permission denied in browser. Please allow microphone access in site settings.";
           } else if (err.error === 'no-speech') {
             statusText.textContent = "No speech detected. Tap mic to retry.";
           } else {
@@ -98,16 +103,36 @@ window.AIChat = {
       };
     } catch (e) {
       console.warn("SpeechRecognition initialization failed:", e);
+      const voiceBtn = document.getElementById('voiceInputBtn');
+      if (voiceBtn) voiceBtn.classList.add('hidden');
+      const voiceBadge = document.getElementById('voiceEnabledBadgeText');
+      if (voiceBadge) voiceBadge.classList.add('hidden');
     }
   },
 
   toggleSpeech() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      alert("Web Speech recognition is not supported in this browser. Please type your query in the chat input.");
+      const voiceBtn = document.getElementById('voiceInputBtn');
+      if (voiceBtn) voiceBtn.classList.add('hidden');
+      const voiceBadge = document.getElementById('voiceEnabledBadgeText');
+      if (voiceBadge) voiceBadge.classList.add('hidden');
+      alert("Web Speech recognition is not supported in this browser environment. Please type your query in the chat input.");
       return;
     }
     if (!this.recognition) {
+      this.initSpeech();
+    }
+    if (this.isRecording) {
+      try { this.recognition.stop(); } catch (e) {}
+    } else {
+      try {
+        this.recognition.start();
+      } catch (e) {
+        console.warn("Recognition start warning:", e);
+      }
+    }
+  },
       this.initSpeech();
     }
     if (this.isRecording) {
@@ -268,7 +293,7 @@ Welcome! I am **Kaze**, your autonomous environmental advisor for navigating win
     const apiKey = localStorage.getItem('aura_gemini_key') || null;
 
     try {
-      const resp = await fetch('/api/chat', {
+      const resp = await fetch('/api/kaze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

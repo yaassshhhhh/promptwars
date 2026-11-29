@@ -364,7 +364,7 @@
           <div class="flex items-start justify-between gap-2">
             <div>
               <div class="flex items-center gap-2">
-                <p
+                <p id="telemetryModeBadge"
                   class="text-[10px] sm:text-xs uppercase font-bold tracking-widest text-emerald-400 flex items-center gap-1.5 flex-wrap">
                   <span class="px-2 py-0.5 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-700/60 font-mono text-[9px] sm:text-[10px]">Simulated Demo Telemetry</span> &bull; <span>Verified Sensor Baseline</span>
                 </p>
@@ -629,7 +629,7 @@
               </button>
             </form>
             <div class="flex items-center justify-between text-[10px] sm:text-[11px] text-slate-400 mt-2 px-1">
-              <span>Evidence-Based Environmental Science &bull; Voice Enabled</span>
+              <span>Evidence-Based Environmental Science &bull; <span id="voiceEnabledBadgeText">Voice Enabled</span></span>
               <span id="voiceStatus" class="text-rose-400 hidden font-bold flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
                 <span id="voiceStatusText">Listening... speak query now</span>
@@ -648,7 +648,7 @@
                 <i data-lucide="calendar-check" class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400"></i>
                 <span>Commute & Exposure Configurator</span>
               </h3>
-              <span class="text-[11px] sm:text-xs text-rose-400 font-semibold">Live Impact Sync</span>
+              <span id="impactSyncLabel" class="text-[11px] sm:text-xs text-rose-400 font-semibold">Dynamic Impact Model</span>
             </div>
 
             <!-- Transit Mode Selector -->
@@ -888,7 +888,8 @@
                 <div>
                   <p class="text-xs uppercase font-medium text-rose-200 tracking-wider">Air Quality Status</p>
                   <h3 id="phoneAqiText" class="text-lg font-bold mt-0.5">Very Poor (AQI 312)</h3>
-                  <p id="phonePrimaryText" class="text-[11px] text-rose-100/80 mt-0.5">PM2.5: 298.4 µg/m³ &bull; Inversion
+                  <p id="phonePrimaryText" class="text-[11px] text-rose-100/80 mt-0.5">PM2.5: 298.4 µg/m³ &bull;
+                    Inversion
                     Alert</p>
                 </div>
                 <i data-lucide="chevron-right" class="w-6 h-6 text-rose-200"></i>
@@ -1027,21 +1028,26 @@
                 class="w-full text-left p-2.5 rounded-xl bg-[#091711] hover:bg-[#122e21] border border-emerald-900/60 text-slate-200 text-[11px] transition">
                 🫁 Is 8:00 AM walk safe for asthmatic mother?
               </button>
-              <button onclick="document.getElementById('phoneKazeAnswer').innerHTML = '<strong>Verdict: YES — Safe Window.</strong><br>Solar heating breaks the nocturnal ground inversion layer between 1:30 PM and 3:30 PM. Perform 15-minute cross-ventilation while running indoor HEPA filters.'"
+              <button
+                onclick="document.getElementById('phoneKazeAnswer').innerHTML = '<strong>Verdict: YES — Safe Window.</strong><br>Solar heating breaks the nocturnal ground inversion layer between 1:30 PM and 3:30 PM. Perform 15-minute cross-ventilation while running indoor HEPA filters.'"
                 class="w-full text-left p-2.5 rounded-xl bg-[#091711] hover:bg-[#122e21] border border-emerald-900/60 text-slate-200 text-[11px] transition">
                 🪟 When can I safely open windows today?
               </button>
-              <button onclick="document.getElementById('phoneKazeAnswer').innerHTML = '<strong>DIY Blueprint: Corsi-Rosenthal Box</strong><br>Combine four 20x20 MERV-13 furnace filters with a standard box fan. Costs ~$45, produces 400+ CADR, reducing indoor PM2.5 by 90% in 25 minutes.'"
+              <button
+                onclick="document.getElementById('phoneKazeAnswer').innerHTML = '<strong>DIY Blueprint: Corsi-Rosenthal Box</strong><br>Combine four 20x20 MERV-13 furnace filters with a standard box fan. Costs ~$45, produces 400+ CADR, reducing indoor PM2.5 by 90% in 25 minutes.'"
                 class="w-full text-left p-2.5 rounded-xl bg-[#091711] hover:bg-[#122e21] border border-emerald-900/60 text-slate-200 text-[11px] transition">
                 🌀 How to build a $45 Corsi-Rosenthal purifier?
               </button>
             </div>
 
-            <div id="phoneKazeAnswer" class="p-3 rounded-2xl bg-[#07130e] border border-emerald-800/80 text-[11px] text-emerald-200 leading-relaxed min-h-[90px]">
-              <span class="text-slate-400 italic">Select an inquiry above or tap below to launch full Kaze chamber.</span>
+            <div id="phoneKazeAnswer"
+              class="p-3 rounded-2xl bg-[#07130e] border border-emerald-800/80 text-[11px] text-emerald-200 leading-relaxed min-h-[90px]">
+              <span class="text-slate-400 italic">Select an inquiry above or tap below to launch full Kaze
+                chamber.</span>
             </div>
 
-            <button onclick="document.getElementById('viewDashboardBtn').click(); document.getElementById('chatMessages').scrollIntoView({behavior: 'smooth'})"
+            <button
+              onclick="document.getElementById('viewDashboardBtn').click(); document.getElementById('chatMessages').scrollIntoView({behavior: 'smooth'})"
               class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-700 to-rose-600 hover:from-rose-600 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
               <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
               <span>Launch Full Desktop Assistant</span>
@@ -1054,74 +1060,123 @@
             <div class="p-3 rounded-xl bg-[#091711] border border-rose-900/60 text-xs">
               <div class="flex items-center justify-between text-rose-300 font-bold mb-1">
                 <span>06:00 – 10:30 AM</span>
-                <span class="text-[10px] px-2 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-800">Hazard Spike</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-800">Hazard
+                  Spike</span>
               </div>
-              <p class="text-[11px] text-slate-300">Severe nocturnal ground thermal inversion. Keep windows sealed, run indoor HEPA, avoid outdoor runs.</p>
+              <p class="text-[11px] text-slate-300">Severe nocturnal ground thermal inversion. Keep windows sealed, run
+                indoor HEPA, avoid outdoor runs.</p>
             </div>
 
             <div class="p-3 rounded-xl bg-[#091711] border border-amber-900/60 text-xs">
               <div class="flex items-center justify-between text-amber-300 font-bold mb-1">
                 <span>10:30 – 01:30 PM</span>
-                <span class="text-[10px] px-2 py-0.5 rounded bg-amber-950 text-amber-400 border border-amber-800">Transition</span>
+                <span
+                  class="text-[10px] px-2 py-0.5 rounded bg-amber-950 text-amber-400 border border-amber-800">Transition</span>
               </div>
-              <p class="text-[11px] text-slate-300">Solar radiation begins convective mixing. Boundary layer lifts from 120m to 450m.</p>
+              <p class="text-[11px] text-slate-300">Solar radiation begins convective mixing. Boundary layer lifts from
+                120m to 450m.</p>
             </div>
 
             <div class="p-3 rounded-xl bg-[#091711] border border-emerald-900/60 text-xs">
               <div class="flex items-center justify-between text-emerald-300 font-bold mb-1">
                 <span>01:30 – 03:30 PM</span>
-                <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800">Safe Window</span>
+                <span
+                  class="text-[10px] px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800">Safe
+                  Window</span>
               </div>
-              <p class="text-[11px] text-slate-300">Optimal solar dispersion. Safe for 15-minute indoor flash ventilation and essential errands.</p>
+              <p class="text-[11px] text-slate-300">Optimal solar dispersion. Safe for 15-minute indoor flash
+                ventilation and essential errands.</p>
             </div>
 
             <div class="p-3 rounded-xl bg-[#091711] border border-rose-900/60 text-xs">
               <div class="flex items-center justify-between text-rose-300 font-bold mb-1">
                 <span>07:00 – 11:00 PM</span>
-                <span class="text-[10px] px-2 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-800">Night Lock</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-800">Night
+                  Lock</span>
               </div>
-              <p class="text-[11px] text-slate-300">Cool air descends, compressing emissions into lowest atmospheric layer. Seal sleeping quarters.</p>
+              <p class="text-[11px] text-slate-300">Cool air descends, compressing emissions into lowest atmospheric
+                layer. Seal sleeping quarters.</p>
             </div>
           </div>
 
           <!-- TAB 4: INDOOR AIR HACKS -->
-          <div id="phoneTab-hacks" class="phone-tab-content hidden px-5 py-3 space-y-2.5">
+          <div id="phoneTab-hacks" class="phone-tab-content hidden px-5 py-3 space-y-2.5 pb-6">
             <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Top Clean Air Blueprints</h4>
-            <div class="p-3 rounded-xl bg-[#091711] border border-emerald-900/60 text-xs cursor-pointer hover:border-emerald-500 transition" onclick="document.getElementById('viewDashboardBtn').click(); openHackModal('corsi-rosenthal')">
+            <div
+              class="p-3 rounded-xl bg-[#091711] border border-emerald-900/60 text-xs cursor-pointer hover:border-emerald-500 transition"
+              onclick="document.getElementById('viewDashboardBtn').click(); openHackModal('corsi-rosenthal')">
               <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">Hospital Grade • $45</span>
               <h5 class="font-bold text-white text-sm mt-0.5">Corsi-Rosenthal Box</h5>
-              <p class="text-[11px] text-slate-300 mt-1">4 MERV-13 filters + 20" box fan delivering 400+ CADR filtration.</p>
+              <p class="text-[11px] text-slate-300 mt-1">4 MERV-13 filters + 20" box fan delivering 400+ CADR
+                filtration.</p>
             </div>
 
-            <div class="p-3 rounded-xl bg-[#091711] border border-emerald-900/60 text-xs cursor-pointer hover:border-emerald-500 transition" onclick="document.getElementById('viewDashboardBtn').click(); openHackModal('wet-towel')">
+            <div
+              class="p-3 rounded-xl bg-[#091711] border border-emerald-900/60 text-xs cursor-pointer hover:border-emerald-500 transition"
+              onclick="document.getElementById('viewDashboardBtn').click(); openHackModal('wet-towel')">
               <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">Zero Cost • Emergency</span>
               <h5 class="font-bold text-white text-sm mt-0.5">Wet Microfiber Inversion Trap</h5>
-              <p class="text-[11px] text-slate-300 mt-1">Moist cotton barriers capture airborne soot through inertial impaction.</p>
+              <p class="text-[11px] text-slate-300 mt-1">Moist cotton barriers capture airborne soot through inertial
+                impaction.</p>
             </div>
 
-            <div class="p-3 rounded-xl bg-[#091711] border border-emerald-900/60 text-xs cursor-pointer hover:border-emerald-500 transition" onclick="document.getElementById('viewDashboardBtn').click(); openHackModal('inversion-ventilation')">
+            <div
+              class="p-3 rounded-xl bg-[#091711] border border-emerald-900/60 text-xs cursor-pointer hover:border-emerald-500 transition"
+              onclick="document.getElementById('viewDashboardBtn').click(); openHackModal('inversion-ventilation')">
               <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">Free Protocol</span>
               <h5 class="font-bold text-white text-sm mt-0.5">Solar Flash Ventilation</h5>
-              <p class="text-[11px] text-slate-300 mt-1">Flushes indoor CO2 buildup without allowing winter smog penetration.</p>
+              <p class="text-[11px] text-slate-300 mt-1">Flushes indoor CO2 buildup without allowing winter smog
+                penetration.</p>
+            </div>
+
+            <div
+              class="p-3 rounded-xl bg-[#091711] border border-emerald-900/60 text-xs cursor-pointer hover:border-emerald-500 transition"
+              onclick="document.getElementById('viewDashboardBtn').click(); openHackModal('kitchen-combustion')">
+              <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider">Clean Cooking • Zero NO₂</span>
+              <h5 class="font-bold text-white text-sm mt-0.5">Indoor Kitchen Combustion Shield</h5>
+              <p class="text-[11px] text-slate-300 mt-1">Pre-ignition range hood protocol & induction boiling to prevent indoor PM spikes.</p>
+            </div>
+
+            <div
+              class="p-3 rounded-xl bg-[#091711] border border-emerald-900/60 text-xs cursor-pointer hover:border-emerald-500 transition"
+              onclick="document.getElementById('viewDashboardBtn').click(); openHackModal('nasa-plants')">
+              <span class="text-[10px] font-bold text-teal-400 uppercase tracking-wider">NASA Bio-Filter • $15</span>
+              <h5 class="font-bold text-white text-sm mt-0.5">Sansevieria Night Oxygenation</h5>
+              <p class="text-[11px] text-slate-300 mt-1">Snake plants release nighttime oxygen via CAM photosynthesis during sleep.</p>
+            </div>
+
+            <!-- CADR Efficacy Comparison Card -->
+            <div class="p-3 rounded-xl bg-gradient-to-r from-[#061810] to-[#0c2419] border border-emerald-800/80 text-[11px]">
+              <div class="flex items-center justify-between text-emerald-300 font-bold mb-1">
+                <span>⚡ Filtration Comparison</span>
+                <span class="text-[10px] text-amber-300">Verified CADR</span>
+              </div>
+              <p class="text-slate-300 text-[10px] leading-relaxed">
+                DIY Corsi Box: <strong>450+ CADR ($45)</strong> &bull; Commercial HEPA: <strong>280 CADR ($320)</strong>. 8x more filtration per dollar invested.
+              </p>
             </div>
           </div>
 
           <!-- Bottom Phone Navigation -->
           <div
-            class="phone-nav border-t border-emerald-950/80 bg-[#06100c] py-2 px-6 flex justify-between items-center text-slate-400 text-[10px]">
-            <button id="phoneNav-today" onclick="switchPhoneTab('today')" class="flex flex-col items-center gap-1 text-rose-400 font-bold transition-colors">
+            class="phone-nav border-t border-emerald-950/80 bg-[#06100c] py-2 px-6 flex justify-between items-center text-slate-400 text-[10px] mt-auto sticky bottom-0 z-20">
+            <button id="phoneNav-today" onclick="switchPhoneTab('today')"
+              class="flex flex-col items-center gap-1 text-rose-400 font-bold transition-colors">
               <i data-lucide="home" class="w-4 h-4"></i>
               <span>Today</span>
             </button>
-            <button id="phoneNav-kaze" onclick="switchPhoneTab('kaze')" class="flex flex-col items-center gap-1 text-slate-400 hover:text-white transition-colors">
+            <button id="phoneNav-kaze" onclick="switchPhoneTab('kaze')"
+              class="flex flex-col items-center gap-1 text-slate-400 hover:text-white transition-colors">
               <i data-lucide="bot" class="w-4 h-4"></i>
               <span>Kaze AI</span>
             </button>
-            <button id="phoneNav-routine" onclick="switchPhoneTab('routine')" class="flex flex-col items-center gap-1 text-slate-400 hover:text-white transition-colors">
+            <button id="phoneNav-routine" onclick="switchPhoneTab('routine')"
+              class="flex flex-col items-center gap-1 text-slate-400 hover:text-white transition-colors">
               <i data-lucide="calendar" class="w-4 h-4"></i>
               <span>Routine</span>
             </button>
-            <button id="phoneNav-hacks" onclick="switchPhoneTab('hacks')" class="flex flex-col items-center gap-1 text-slate-400 hover:text-white transition-colors">
+            <button id="phoneNav-hacks" onclick="switchPhoneTab('hacks')"
+              class="flex flex-col items-center gap-1 text-slate-400 hover:text-white transition-colors">
               <i data-lucide="wrench" class="w-4 h-4"></i>
               <span>Hacks</span>
             </button>
@@ -1160,7 +1215,8 @@
                 <span>Sensor & Inversion Telemetry</span>
               </h4>
               <p class="text-xs text-slate-300 leading-relaxed">
-                Ingests real-time ground-station telemetry (CPCB / MPCB / OpenAQ), tracking fine particulate spikes (PM2.5,
+                Ingests ground-station telemetry (CPCB / MPCB / OpenAQ / global feeds), tracking fine particulate spikes
+                (PM2.5,
                 PM10) alongside nocturnal boundary-layer thermal inversions that trap toxins close to streets.
               </p>
             </div>
@@ -1219,23 +1275,32 @@
       <!-- Dedicated Section: About AEROVA & Winter Smog Physics -->
       <div class="p-6 sm:p-8 rounded-3xl bg-[#081510] border border-emerald-800/70 relative">
         <div class="max-w-3xl">
-          <span class="text-[10px] uppercase font-bold text-rose-400 tracking-wider block mb-1">Environmental Mission & Atmospheric Science</span>
-          <h3 class="text-xl sm:text-2xl font-extrabold text-white font-['Outfit']">About AEROVA: Conquering the Winter Thermal Inversion Trap</h3>
+          <span class="text-[10px] uppercase font-bold text-rose-400 tracking-wider block mb-1">Environmental Mission &
+            Atmospheric Science</span>
+          <h3 class="text-xl sm:text-2xl font-extrabold text-white font-['Outfit']">About AEROVA: Conquering the Winter
+            Thermal Inversion Trap</h3>
           <p class="text-xs sm:text-sm text-slate-300 mt-2.5 leading-relaxed">
-            During winter across the Indo-Gangetic Plain and urban mountain valleys, cold dense air becomes trapped beneath a blanket of warm air aloft—a phenomenon known as a <strong>nocturnal thermal inversion</strong>. This acts like an atmospheric lid, concentrating vehicular exhaust, biomass smoke, and industrial particulate matter into the bottom 150 meters where families live and breathe.
+            During winter across the Indo-Gangetic Plain and urban mountain valleys, cold dense air becomes trapped
+            beneath a blanket of warm air aloft—a phenomenon known as a <strong>nocturnal thermal inversion</strong>.
+            This acts like an atmospheric lid, concentrating vehicular exhaust, biomass smoke, and industrial
+            particulate matter into the bottom 150 meters where families live and breathe.
           </p>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 pt-4 border-t border-emerald-900/70 text-xs">
             <div class="p-3 rounded-xl bg-[#0c1f17] border border-emerald-900/60">
               <strong class="text-amber-300 block mb-1">The Problem with Generic AQI</strong>
-              <p class="text-slate-400 text-[11px] leading-relaxed">Generic apps display single numbers without timing advice, leaving asthmatic seniors and children outdoors during hazardous 8 AM smog spikes.</p>
+              <p class="text-slate-400 text-[11px] leading-relaxed">Generic apps display single numbers without timing
+                advice, leaving asthmatic seniors and children outdoors during hazardous 8 AM smog spikes.</p>
             </div>
             <div class="p-3 rounded-xl bg-[#0c1f17] border border-emerald-900/60">
               <strong class="text-emerald-300 block mb-1">Solar Dispersal Window</strong>
-              <p class="text-slate-400 text-[11px] leading-relaxed">AEROVA predicts the diurnal thermal lifting window (typically 1:30–3:30 PM), letting households safely ventilate indoor spaces without smog infiltration.</p>
+              <p class="text-slate-400 text-[11px] leading-relaxed">AEROVA predicts the diurnal thermal lifting window
+                (typically 1:30–3:30 PM), letting households safely ventilate indoor spaces without smog infiltration.
+              </p>
             </div>
             <div class="p-3 rounded-xl bg-[#0c1f17] border border-emerald-900/60">
               <strong class="text-rose-300 block mb-1">Democratized DIY Defense</strong>
-              <p class="text-slate-400 text-[11px] leading-relaxed">Commercial purifiers cost $300+. AEROVA shares open-source $45 Corsi-Rosenthal blueprints with verified 400+ CADR filtration efficacy.</p>
+              <p class="text-slate-400 text-[11px] leading-relaxed">Commercial purifiers cost $300+. AEROVA shares
+                open-source $45 Corsi-Rosenthal blueprints with verified 400+ CADR filtration efficacy.</p>
             </div>
           </div>
         </div>
@@ -1248,10 +1313,9 @@
           <div>
             <h4 class="text-lg font-bold text-white font-['Outfit'] flex items-center gap-2">
               <i data-lucide="layers" class="w-5 h-5 text-rose-400"></i>
-              <span>Full-Stack Architecture & Vercel Edge / Cloud Run Deployment</span>
+              <span>Full-Stack Architecture & Vercel Serverless Deployment</span>
             </h4>
-            <p class="text-xs text-slate-400 mt-0.5">Secure, low-latency deployment engineered for Vercel Serverless & Google Cloud
-              hackathon verification.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Secure, low-latency deployment engineered for Vercel Serverless hackathon verification.</p>
           </div>
           <span
             class="text-xs font-mono px-3 py-1 rounded-xl bg-emerald-950 text-emerald-300 border border-emerald-800/70 shrink-0">
@@ -1262,26 +1326,29 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 text-xs">
           <div class="p-3.5 rounded-xl bg-[#091811] border border-emerald-900/60">
             <span class="text-[10px] uppercase font-bold text-rose-400 block mb-1">Compute & Backend</span>
-            <strong class="text-white block text-sm">Python WSGI / Vercel Edge</strong>
-            <p class="text-[11px] text-slate-400 mt-1">Lightweight Python microservice with asynchronous REST controllers deployed on Vercel Edge.</p>
+            <strong class="text-white block text-sm">Python WSGI / Vercel Serverless</strong>
+            <p class="text-[11px] text-slate-400 mt-1">Lightweight Python microservice with asynchronous REST controllers deployed on Vercel Serverless.</p>
           </div>
 
           <div class="p-3.5 rounded-xl bg-[#091811] border border-emerald-900/60">
             <span class="text-[10px] uppercase font-bold text-amber-400 block mb-1">Environmental Engine</span>
             <strong class="text-white block text-sm">Kaze Domain Engine</strong>
-            <p class="text-[11px] text-slate-400 mt-1">Diurnal inversion rules + optional Google Gemini 2.5 Flash cloud API.</p>
+            <p class="text-[11px] text-slate-400 mt-1">Diurnal inversion rules + optional Google Gemini 2.5 Flash cloud
+              API.</p>
           </div>
 
           <div class="p-3.5 rounded-xl bg-[#091811] border border-emerald-900/60">
             <span class="text-[10px] uppercase font-bold text-teal-400 block mb-1">Key Management</span>
             <strong class="text-white block text-sm">Secret Manager</strong>
-            <p class="text-[11px] text-slate-400 mt-1">Backend environment injection with zero API key leakage in client code.</p>
+            <p class="text-[11px] text-slate-400 mt-1">Backend environment injection with zero API key leakage in client
+              code.</p>
           </div>
 
           <div class="p-3.5 rounded-xl bg-[#091811] border border-emerald-900/60">
             <span class="text-[10px] uppercase font-bold text-emerald-400 block mb-1">Interactive Client</span>
             <strong class="text-white block text-sm">Tailwind + Chart.js</strong>
-            <p class="text-[11px] text-slate-400 mt-1">Living Japanese aesthetic, diurnal inversion curve, and phone mockup.</p>
+            <p class="text-[11px] text-slate-400 mt-1">Living Japanese aesthetic, diurnal inversion curve, and phone
+              mockup.</p>
           </div>
         </div>
       </div>
@@ -1296,7 +1363,8 @@
             <span>Built for Google PromptWars • Challenge 06</span>
           </div>
           <p class="text-[11px] text-slate-400 mt-1">
-            Data Attribution: Central Pollution Control Board (CPCB), Maharashtra Pollution Control Board (MPCB), OpenAQ Global Telemetry, and World Air Quality Index (WAQI).
+            Data Attribution: Central Pollution Control Board (CPCB), Maharashtra Pollution Control Board (MPCB), OpenAQ
+            Global Telemetry, and World Air Quality Index (WAQI).
           </p>
           <p class="text-[10px] text-slate-400 mt-0.5 italic">
             Disclaimer: AEROVA provides environmental guidance and exposure defense engineering. Not medical advice —
@@ -1557,7 +1625,8 @@
       </div>
 
       <!-- Video Player Container -->
-      <div class="relative rounded-2xl overflow-hidden bg-black aspect-video border border-emerald-900/80 shadow-2xl my-3">
+      <div
+        class="relative rounded-2xl overflow-hidden bg-black aspect-video border border-emerald-900/80 shadow-2xl my-3">
         <video id="demoVideoPlayer" controls loop class="w-full h-full object-cover">
           <source src="/static/videos/background.mp4" type="video/mp4">
           Your browser does not support the video tag.

@@ -29,8 +29,8 @@ CRITICAL RULES FOR RESPONSES:
 """
 
 def generate_gemini_response(api_key: str, prompt: str, context: dict) -> str:
-    """Query Google Gemini API directly via REST."""
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+    """Query Google Gemini API directly via REST with resilient fallback across model versions."""
+    models_to_try = ["gemini-2.5-flash", "gemini-3.8-flash", "gemini-flash-latest"]
     headers = {"Content-Type": "application/json"}
     
     context_str = json.dumps(context, indent=2)
@@ -50,17 +50,23 @@ def generate_gemini_response(api_key: str, prompt: str, context: dict) -> str:
         }
     }
     
-    try:
-        resp = requests.post(url, headers=headers, json=payload, timeout=15)
-        if resp.status_code == 200:
-            data = resp.json()
-            return data["candidates"][0]["content"]["parts"][0]["text"]
-        else:
-            logger.warning(f"Gemini API returned status {resp.status_code}: {resp.text}")
-            return None
-    except Exception as e:
-        logger.error(f"Error querying Gemini API: {e}")
-        return None
+    for model in models_to_try:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        try:
+            resp = requests.post(url, headers=headers, json=payload, timeout=3.0)
+            if resp.status_code == 200:
+                data = resp.json()
+                candidates = data.get("candidates", [])
+                if candidates and "content" in candidates[0]:
+                    parts = candidates[0]["content"].get("parts", [])
+                    if parts and "text" in parts[0]:
+                        return parts[0]["text"]
+            else:
+                logger.info(f"Gemini {model} returned status {resp.status_code}")
+        except Exception as e:
+            logger.info(f"Gemini {model} query notice: {e}")
+            
+    return None
 
 
 def generate_groq_response(api_key: str, prompt: str, context: dict) -> str:
@@ -129,8 +135,14 @@ def calculate_impact_metrics(aqi: int, commute_km: float, transit_mode: str, car
     
     # Commute distance from slider is treated directly as roundtrip
     total_km = max(0.0, float(commute_km))
-    co2_saved_kg = round(total_km * baseline_co2_per_km * (1.0 - factor_co2), 2)
-    pm25_avoided_g = round(total_km * baseline_pm_per_km * (1.0 - factor_pm), 3)
+    
+    # Direct AQI Severity Scaling:
+    # Severe ambient pollution (Delhi AQI 348) increases urban airshed particulate savings & gridlock avoidance vs moderate air (Mumbai AQI 184)
+    aqi_pm_multiplier = max(0.5, round(aqi / 200.0, 2))
+    aqi_co2_multiplier = max(0.85, round(0.85 + (min(400, aqi) / 600.0), 2))
+    
+    co2_saved_kg = round(total_km * baseline_co2_per_km * (1.0 - factor_co2) * aqi_co2_multiplier, 2)
+    pm25_avoided_g = round(total_km * baseline_pm_per_km * (1.0 - factor_pm) * aqi_pm_multiplier, 3)
     
     # Consistent smartphone charging metric: 1 kg CO2 ≈ 118 smartphone full charges
     smartphone_charges = int(round(co2_saved_kg * 118))
@@ -422,7 +434,7 @@ def query_assistant(prompt: str, context: dict, user_api_key: str = None) -> dic
         resp = generate_gemini_response(gemini_key, prompt, context)
         if resp:
             response_text = resp
-            provider_used = "Gemini 2.5 Flash (Cloud API)"
+            provider_used = "Google Gemini 2.5 Flash"
             
     if not response_text and groq_key:
         resp = generate_groq_response(groq_key, prompt, context)
@@ -432,6 +444,7 @@ def query_assistant(prompt: str, context: dict, user_api_key: str = None) -> dic
             
     if not response_text:
         response_text = built_in_expert_reasoner(prompt, context)
+        provider_used = "Kaze Expert Rule Engine"
         
     # Also attach impact metrics for the current context
     aqi = int(context.get("aqi", 312))

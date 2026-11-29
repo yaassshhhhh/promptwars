@@ -197,12 +197,30 @@ async function loadCityData(cityId, isRefresh = false) {
     if (chartSolarWin) chartSolarWin.textContent = city.safe_ventilation_window;
 
     // Update Telemetry Source & Live Timestamp
-    const now = new Date();
-    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const badgeEl = document.getElementById('telemetryModeBadge');
+    if (badgeEl) {
+      if (city.is_live) {
+        badgeEl.innerHTML = `<span class="px-2 py-0.5 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-700/60 font-mono text-[9px] sm:text-[10px] inline-flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Live Sensor Telemetry</span> &bull; <span>Verified Ground Station</span>`;
+      } else {
+        badgeEl.innerHTML = `<span class="px-2 py-0.5 rounded bg-amber-950/90 text-amber-300 border border-amber-700/60 font-mono text-[9px] sm:text-[10px] inline-flex items-center gap-1.5">Demo Data - API unavailable</span> &bull; <span>Regulatory Baseline</span>`;
+      }
+    }
+
     const timeEl = document.getElementById('telemetryTimestamp');
-    if (timeEl) timeEl.textContent = `Demo Telemetry • Baseline (Updated ${timeStr})`;
+    if (timeEl) {
+      timeEl.textContent = city.data_timestamp || (city.is_live ? "Live Ground Station Telemetry" : "Demo Data - API unavailable");
+    }
     const sourceEl = document.getElementById('telemetrySource');
-    if (sourceEl) sourceEl.textContent = city.source || "Central Pollution Control Board (CPCB) / OpenAQ Ground Station Feed";
+    if (sourceEl) sourceEl.textContent = city.source || "Central Pollution Control Board (CPCB) / Ground Sensor Telemetry";
+
+    // Synchronize City Selector text with single source of truth AQI
+    const citySelect = document.getElementById('citySelect');
+    if (citySelect) {
+      const activeOpt = citySelect.querySelector(`option[value="${city.id}"]`) || citySelect.options[citySelect.selectedIndex];
+      if (activeOpt) {
+        activeOpt.textContent = `${city.name} (${city.country}) - AQI ${city.aqi}`;
+      }
+    }
 
     // Update Phone Mockup UI
     document.getElementById('phoneCityPill').textContent = city.name;
@@ -432,12 +450,6 @@ window.refreshAqiData = async function() {
 
   try {
     await loadCityData(cityId, true);
-    const now = new Date();
-    const secStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    const timeEl = document.getElementById('telemetryTimestamp');
-    if (timeEl) {
-      timeEl.textContent = `Refreshed • Just now (${secStr})`;
-    }
   } finally {
     setTimeout(() => {
       if (refreshBtn) refreshBtn.classList.remove('animate-spin');
@@ -445,10 +457,15 @@ window.refreshAqiData = async function() {
   }
 };
 
+const upvoteDebounceLocks = {};
+
 /**
- * Interactive Civic Report Upvoting with toggle support and localStorage persistence
+ * Interactive Civic Report Upvoting with debouncing, toggle support and localStorage persistence
  */
 window.upvoteReport = async function(reportId, btn) {
+  if (upvoteDebounceLocks[reportId]) return;
+  upvoteDebounceLocks[reportId] = true;
+
   const upvotedKey = 'upvoted_reports';
   const voteCountsKey = 'community_report_votes';
   let votedList = [];
@@ -469,7 +486,7 @@ window.upvoteReport = async function(reportId, btn) {
   const isCurrentlyUpvoted = votedList.includes(reportId);
   const action = isCurrentlyUpvoted ? 'downvote' : 'upvote';
 
-  // Optimistic UI update
+  // Exactly single increment or decrement (+1 or -1)
   if (isCurrentlyUpvoted) {
     votedList = votedList.filter(id => id !== reportId);
     currentCount = Math.max(0, currentCount - 1);
@@ -509,7 +526,12 @@ window.upvoteReport = async function(reportId, btn) {
     }
   } catch (err) {
     console.warn("Upvote sync warning:", err);
+  } finally {
+    setTimeout(() => {
+      delete upvoteDebounceLocks[reportId];
+    }, 350);
   }
+};
 };
 
 /**
@@ -739,6 +761,17 @@ function bindAppEvents() {
   heroDemoVideoBtn?.addEventListener('click', openDemoVideo);
   footerDemoVideoBtn?.addEventListener('click', openDemoVideo);
   closeDemoVideoModalBtn?.addEventListener('click', closeDemoVideo);
+
+  // Close modals (including Demo Video) on Escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeDemoVideo();
+      document.getElementById('hackModal')?.classList.add('hidden');
+      document.getElementById('reportModal')?.classList.add('hidden');
+      document.getElementById('settingsModal')?.classList.add('hidden');
+      document.getElementById('methodologyModal')?.classList.add('hidden');
+    }
+  });
 
   // Re-sync Kaze context when vulnerability profile changes
   ['profileInfants', 'profileElderly', 'profileAsthma', 'profilePets'].forEach(id => {
