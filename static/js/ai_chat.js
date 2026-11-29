@@ -133,18 +133,6 @@ window.AIChat = {
       }
     }
   },
-      this.initSpeech();
-    }
-    if (this.isRecording) {
-      try { this.recognition.stop(); } catch (e) {}
-    } else {
-      try {
-        this.recognition.start();
-      } catch (e) {
-        console.warn("Recognition start warning:", e);
-      }
-    }
-  },
 
   updateContext() {
     const city = window.CurrentCityData ? window.CurrentCityData.name : "Delhi NCR";
@@ -309,9 +297,14 @@ Welcome! I am **Kaze**, your autonomous environmental advisor for navigating win
         const data = await resp.json();
         
         // Update provider badge
-        const badge = document.getElementById('aiProviderBadge');
+        const badge = document.getElementById('aiProviderBadge') || document.getElementById('kazeEngineBadge');
         if (badge && data.provider) {
           badge.textContent = data.provider;
+          if (data.provider.toLowerCase().includes("gemini")) {
+            badge.className = "text-[9px] sm:text-[10px] px-2 py-0.5 rounded font-medium bg-emerald-950 text-emerald-300 border border-emerald-700 shrink-0";
+          } else {
+            badge.className = "text-[9px] sm:text-[10px] px-2 py-0.5 rounded font-medium bg-amber-950 text-amber-300 border border-amber-800/80 shrink-0";
+          }
         }
 
         // Render AI Message

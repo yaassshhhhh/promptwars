@@ -391,7 +391,7 @@ async function loadIndoorHacks() {
 /**
  * Open Hack Detail / Blueprint Modal
  */
-function openHackModal(hackId) {
+window.openHackModal = function openHackModal(hackId) {
   const hack = allHacks.find(h => h.id === hackId);
   if (!hack) return;
 
@@ -531,7 +531,6 @@ window.upvoteReport = async function(reportId, btn) {
       delete upvoteDebounceLocks[reportId];
     }, 350);
   }
-};
 };
 
 /**

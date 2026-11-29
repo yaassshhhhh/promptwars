@@ -228,6 +228,14 @@
               </span>
             </button>
 
+            <!-- Demo Video Quick Trigger in Navigation -->
+            <button id="openDemoVideoBtn"
+              class="p-2 sm:p-2.5 rounded-xl bg-[#0b1c15] text-slate-300 hover:text-white border border-emerald-800/80 hover:border-amber-400/60 transition shadow-sm flex items-center gap-1.5 active:scale-95 group"
+              title="Watch Product Demo Video (7s Showcase)" aria-label="Watch Demo Video">
+              <i data-lucide="play-circle" class="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform"></i>
+              <span class="text-xs font-bold hidden 2xl:inline text-amber-200">Demo</span>
+            </button>
+
             <!-- Phone vs Dashboard View Toggle -->
             <div class="bg-[#0b1c15] p-1 rounded-xl border border-emerald-800/60 flex items-center">
               <button id="viewDashboardBtn"
@@ -562,7 +570,7 @@
                   <h4 class="font-bold text-white text-xs sm:text-base">Kaze • Environmental Intelligence Engine</h4>
                   <span id="kazeEngineBadge"
                     class="text-[9px] sm:text-[10px] px-2 py-0.5 rounded font-medium bg-amber-950 text-amber-300 border border-amber-800/80 shrink-0">
-                    Expert Rule Engine Active
+                    <span id="aiProviderBadge">Expert Rule Engine Active</span>
                   </span>
                 </div>
                 <p class="text-[10px] sm:text-[11px] text-slate-300 hidden xs:block truncate">Winter Smog Navigation
